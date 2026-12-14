@@ -1,0 +1,624 @@
+{
+ "audit_log": [
+  {
+   "col": "audit_id",
+   "type": "BIGINT UNSIGNED",
+   "len": "20",
+   "key": "PRI",
+   "fks": []
+  },
+  {
+   "col": "table_name",
+   "type": "VARCHAR",
+   "len": "64",
+   "key": "MUL",
+   "fks": []
+  },
+  {
+   "col": "record_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "",
+   "fks": []
+  },
+  {
+   "col": "action",
+   "type": "ENUM",
+   "len": "INSERT, UPDATE, DELETE",
+   "key": "",
+   "fks": []
+  },
+  {
+   "col": "old_value",
+   "type": "VARCHAR",
+   "len": "255",
+   "key": "",
+   "fks": []
+  },
+  {
+   "col": "new_value",
+   "type": "VARCHAR",
+   "len": "255",
+   "key": "",
+   "fks": []
+  },
+  {
+   "col": "changed_by",
+   "type": "VARCHAR",
+   "len": "100",
+   "key": "",
+   "fks": []
+  },
+  {
+   "col": "changed_at",
+   "type": "DATETIME",
+   "len": "-",
+   "key": "",
+   "fks": []
+  }
+ ],
+ "booking_items": [
+  {
+   "col": "booking_item_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "PRI",
+   "fks": [
+    "booking_id",
+    "ticket_type_id"
+   ]
+  },
+  {
+   "col": "booking_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "MUL",
+   "fks": [
+    "booking_id",
+    "ticket_type_id"
+   ]
+  },
+  {
+   "col": "ticket_type_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "MUL",
+   "fks": [
+    "booking_id",
+    "ticket_type_id"
+   ]
+  },
+  {
+   "col": "quantity",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "",
+   "fks": [
+    "booking_id",
+    "ticket_type_id"
+   ]
+  },
+  {
+   "col": "unit_price",
+   "type": "DECIMAL",
+   "len": "10, 2",
+   "key": "",
+   "fks": [
+    "booking_id",
+    "ticket_type_id"
+   ]
+  }
+ ],
+ "bookings": [
+  {
+   "col": "booking_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "PRI",
+   "fks": [
+    "user_id"
+   ]
+  },
+  {
+   "col": "user_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "MUL",
+   "fks": [
+    "user_id"
+   ]
+  },
+  {
+   "col": "status",
+   "type": "ENUM",
+   "len": "pending, confirmed, cancelled",
+   "key": "MUL",
+   "fks": [
+    "user_id"
+   ]
+  },
+  {
+   "col": "booked_at",
+   "type": "DATETIME",
+   "len": "-",
+   "key": "",
+   "fks": [
+    "user_id"
+   ]
+  }
+ ],
+ "categories": [
+  {
+   "col": "category_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "PRI",
+   "fks": []
+  },
+  {
+   "col": "name",
+   "type": "VARCHAR",
+   "len": "50",
+   "key": "UNI",
+   "fks": []
+  },
+  {
+   "col": "description",
+   "type": "TEXT",
+   "len": "65,535",
+   "key": "",
+   "fks": []
+  }
+ ],
+ "events": [
+  {
+   "col": "event_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "PRI",
+   "fks": [
+    "category_id",
+    "organization_id",
+    "organizer_id",
+    "venue_id"
+   ]
+  },
+  {
+   "col": "organizer_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "MUL",
+   "fks": [
+    "category_id",
+    "organization_id",
+    "organizer_id",
+    "venue_id"
+   ]
+  },
+  {
+   "col": "organization_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "MUL",
+   "fks": [
+    "category_id",
+    "organization_id",
+    "organizer_id",
+    "venue_id"
+   ]
+  },
+  {
+   "col": "venue_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "MUL",
+   "fks": [
+    "category_id",
+    "organization_id",
+    "organizer_id",
+    "venue_id"
+   ]
+  },
+  {
+   "col": "category_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "MUL",
+   "fks": [
+    "category_id",
+    "organization_id",
+    "organizer_id",
+    "venue_id"
+   ]
+  },
+  {
+   "col": "title",
+   "type": "VARCHAR",
+   "len": "150",
+   "key": "",
+   "fks": [
+    "category_id",
+    "organization_id",
+    "organizer_id",
+    "venue_id"
+   ]
+  },
+  {
+   "col": "description",
+   "type": "TEXT",
+   "len": "65,535",
+   "key": "",
+   "fks": [
+    "category_id",
+    "organization_id",
+    "organizer_id",
+    "venue_id"
+   ]
+  },
+  {
+   "col": "start_time",
+   "type": "DATETIME",
+   "len": "-",
+   "key": "MUL",
+   "fks": [
+    "category_id",
+    "organization_id",
+    "organizer_id",
+    "venue_id"
+   ]
+  },
+  {
+   "col": "end_time",
+   "type": "DATETIME",
+   "len": "-",
+   "key": "",
+   "fks": [
+    "category_id",
+    "organization_id",
+    "organizer_id",
+    "venue_id"
+   ]
+  },
+  {
+   "col": "status",
+   "type": "ENUM",
+   "len": "draft, published, cancelled, completed",
+   "key": "MUL",
+   "fks": [
+    "category_id",
+    "organization_id",
+    "organizer_id",
+    "venue_id"
+   ]
+  },
+  {
+   "col": "created_at",
+   "type": "DATETIME",
+   "len": "-",
+   "key": "",
+   "fks": [
+    "category_id",
+    "organization_id",
+    "organizer_id",
+    "venue_id"
+   ]
+  }
+ ],
+ "organizations": [
+  {
+   "col": "organization_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "PRI",
+   "fks": []
+  },
+  {
+   "col": "name",
+   "type": "VARCHAR",
+   "len": "120",
+   "key": "UNI",
+   "fks": []
+  },
+  {
+   "col": "short_name",
+   "type": "VARCHAR",
+   "len": "20",
+   "key": "UNI",
+   "fks": []
+  },
+  {
+   "col": "description",
+   "type": "TEXT",
+   "len": "65,535",
+   "key": "",
+   "fks": []
+  },
+  {
+   "col": "created_at",
+   "type": "DATETIME",
+   "len": "-",
+   "key": "",
+   "fks": []
+  }
+ ],
+ "payments": [
+  {
+   "col": "payment_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "PRI",
+   "fks": [
+    "booking_id"
+   ]
+  },
+  {
+   "col": "booking_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "UNI",
+   "fks": [
+    "booking_id"
+   ]
+  },
+  {
+   "col": "amount",
+   "type": "DECIMAL",
+   "len": "10, 2",
+   "key": "",
+   "fks": [
+    "booking_id"
+   ]
+  },
+  {
+   "col": "method",
+   "type": "ENUM",
+   "len": "card, gcash, cash",
+   "key": "",
+   "fks": [
+    "booking_id"
+   ]
+  },
+  {
+   "col": "status",
+   "type": "ENUM",
+   "len": "pending, paid, failed, refunded",
+   "key": "",
+   "fks": [
+    "booking_id"
+   ]
+  },
+  {
+   "col": "transaction_ref",
+   "type": "VARCHAR",
+   "len": "100",
+   "key": "UNI",
+   "fks": [
+    "booking_id"
+   ]
+  },
+  {
+   "col": "paid_at",
+   "type": "DATETIME",
+   "len": "-",
+   "key": "",
+   "fks": [
+    "booking_id"
+   ]
+  }
+ ],
+ "reviews": [
+  {
+   "col": "review_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "PRI",
+   "fks": [
+    "event_id",
+    "user_id"
+   ]
+  },
+  {
+   "col": "user_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "MUL",
+   "fks": [
+    "event_id",
+    "user_id"
+   ]
+  },
+  {
+   "col": "event_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "MUL",
+   "fks": [
+    "event_id",
+    "user_id"
+   ]
+  },
+  {
+   "col": "rating",
+   "type": "TINYINT UNSIGNED",
+   "len": "3",
+   "key": "",
+   "fks": [
+    "event_id",
+    "user_id"
+   ]
+  },
+  {
+   "col": "comment",
+   "type": "TEXT",
+   "len": "65,535",
+   "key": "",
+   "fks": [
+    "event_id",
+    "user_id"
+   ]
+  },
+  {
+   "col": "created_at",
+   "type": "DATETIME",
+   "len": "-",
+   "key": "",
+   "fks": [
+    "event_id",
+    "user_id"
+   ]
+  }
+ ],
+ "ticket_types": [
+  {
+   "col": "ticket_type_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "PRI",
+   "fks": [
+    "event_id"
+   ]
+  },
+  {
+   "col": "event_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "MUL",
+   "fks": [
+    "event_id"
+   ]
+  },
+  {
+   "col": "name",
+   "type": "VARCHAR",
+   "len": "50",
+   "key": "",
+   "fks": [
+    "event_id"
+   ]
+  },
+  {
+   "col": "price",
+   "type": "DECIMAL",
+   "len": "10, 2",
+   "key": "",
+   "fks": [
+    "event_id"
+   ]
+  },
+  {
+   "col": "quantity",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "",
+   "fks": [
+    "event_id"
+   ]
+  },
+  {
+   "col": "sales_start",
+   "type": "DATETIME",
+   "len": "-",
+   "key": "",
+   "fks": [
+    "event_id"
+   ]
+  },
+  {
+   "col": "sales_end",
+   "type": "DATETIME",
+   "len": "-",
+   "key": "",
+   "fks": [
+    "event_id"
+   ]
+  }
+ ],
+ "users": [
+  {
+   "col": "user_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "PRI",
+   "fks": []
+  },
+  {
+   "col": "first_name",
+   "type": "VARCHAR",
+   "len": "50",
+   "key": "",
+   "fks": []
+  },
+  {
+   "col": "last_name",
+   "type": "VARCHAR",
+   "len": "50",
+   "key": "",
+   "fks": []
+  },
+  {
+   "col": "email",
+   "type": "VARCHAR",
+   "len": "120",
+   "key": "UNI",
+   "fks": []
+  },
+  {
+   "col": "password_hash",
+   "type": "VARCHAR",
+   "len": "255",
+   "key": "",
+   "fks": []
+  },
+  {
+   "col": "role",
+   "type": "ENUM",
+   "len": "attendee, organizer, admin",
+   "key": "",
+   "fks": []
+  },
+  {
+   "col": "created_at",
+   "type": "DATETIME",
+   "len": "-",
+   "key": "",
+   "fks": []
+  }
+ ],
+ "venues": [
+  {
+   "col": "venue_id",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "PRI",
+   "fks": []
+  },
+  {
+   "col": "name",
+   "type": "VARCHAR",
+   "len": "100",
+   "key": "UNI",
+   "fks": []
+  },
+  {
+   "col": "building",
+   "type": "VARCHAR",
+   "len": "100",
+   "key": "",
+   "fks": []
+  },
+  {
+   "col": "room",
+   "type": "VARCHAR",
+   "len": "20",
+   "key": "",
+   "fks": []
+  },
+  {
+   "col": "capacity",
+   "type": "INT UNSIGNED",
+   "len": "10",
+   "key": "",
+   "fks": []
+  }
+ ]
+}

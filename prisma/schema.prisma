@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  attendee
+  organizer
+  admin
+}
+
+enum EventStatus {
+  draft
+  published
+  cancelled
+  completed
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  cancelled
+}
+
+enum PaymentMethod {
+  card
+  gcash
+  cash
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+  refunded
+}
+
+model User {
+  id           Int       @id @default(autoincrement()) @map("user_id")
+  firstName    String    @map("first_name") @db.VarChar(50)
+  lastName     String    @map("last_name") @db.VarChar(50)
+  email        String    @unique @db.VarChar(120)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  role         Role      @default(attendee)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  events       Event[]   @relation("OrganizedEvents")
+  bookings     Booking[]
+  reviews      Review[]
+
+  @@map("users")
+}
+
+model Venue {
+  id       Int     @id @default(autoincrement()) @map("venue_id")
+  name     String  @unique @db.VarChar(100)
+  building String  @db.VarChar(100)
+  room     String? @db.VarChar(20)
+  capacity Int
+  events   Event[]
+
+  @@map("venues")
+}
+
+model Category {
+  id          Int     @id @default(autoincrement()) @map("category_id")
+  name        String  @unique @db.VarChar(50)
+  description String?
+  events      Event[]
+
+  @@map("categories")
+}
+
+// The student organization that hosts an event (the organizer user manages the listing for it)
+model Organization {
+  id          Int      @id @default(autoincrement()) @map("organization_id")
+  name        String   @unique @db.VarChar(120)
+  shortName   String   @unique @map("short_name") @db.VarChar(20)
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  events      Event[]
+
+  @@map("organizations")
+}
+
+model Event {
+  id             Int          @id @default(autoincrement()) @map("event_id")
+  organizerId    Int          @map("organizer_id")
+  organizationId Int          @map("organization_id")
+  venueId        Int          @map("venue_id")
+  categoryId     Int          @map("category_id")
+  title          String       @db.VarChar(150)
+  description    String?
+  startTime      DateTime     @map("start_time") @db.Timestamptz
+  endTime        DateTime     @map("end_time") @db.Timestamptz
+  status         EventStatus  @default(draft)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  organizer      User         @relation("OrganizedEvents", fields: [organizerId], references: [id], onDelete: Restrict)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  venue          Venue        @relation(fields: [venueId], references: [id], onDelete: Restrict)
+  category       Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  ticketTypes    TicketType[]
+  reviews        Review[]
+
+  @@index([startTime])
+  @@index([categoryId])
+  @@index([venueId])
+  @@index([organizerId])
+  @@index([organizationId])
+  @@map("events")
+}
+
+model TicketType {
+  id           Int           @id @default(autoincrement()) @map("ticket_type_id")
+  eventId      Int           @map("event_id")
+  name         String        @db.VarChar(50)
+  price        Decimal       @db.Decimal(10, 2)
+  quantity     Int
+  salesStart   DateTime      @map("sales_start") @db.Timestamptz
+  salesEnd     DateTime      @map("sales_end") @db.Timestamptz
+  event        Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  bookingItems BookingItem[]
+
+  @@unique([eventId, name])
+  @@map("ticket_types")
+}
+
+model Booking {
+  id       Int           @id @default(autoincrement()) @map("booking_id")
+  userId   Int           @map("user_id")
+  status   BookingStatus @default(pending)
+  bookedAt DateTime      @default(now()) @map("booked_at") @db.Timestamptz
+  user     User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items    BookingItem[]
+  payment  Payment?
+
+  @@index([userId])
+  @@map("bookings")
+}
+
+model BookingItem {
+  id           Int        @id @default(autoincrement()) @map("booking_item_id")
+  bookingId    Int        @map("booking_id")
+  ticketTypeId Int        @map("ticket_type_id")
+  quantity     Int
+  unitPrice    Decimal    @map("unit_price") @db.Decimal(10, 2)
+  booking      Booking    @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id], onDelete: Restrict)
+
+  @@unique([bookingId, ticketTypeId])
+  @@index([ticketTypeId])
+  @@map("booking_items")
+}
+
+model Payment {
+  id             Int           @id @default(autoincrement()) @map("payment_id")
+  bookingId      Int           @unique @map("booking_id")
+  amount         Decimal       @db.Decimal(10, 2)
+  method         PaymentMethod
+  status         PaymentStatus @default(pending)
+  transactionRef String?       @unique @map("transaction_ref") @db.VarChar(100)
+  paidAt         DateTime?     @map("paid_at") @db.Timestamptz
+  booking        Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model Review {
+  id        Int      @id @default(autoincrement()) @map("review_id")
+  userId    Int      @map("user_id")
+  eventId   Int      @map("event_id")
+  rating    Int      @db.SmallInt
+  comment   String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId])
+  @@index([eventId])
+  @@map("reviews")
+}

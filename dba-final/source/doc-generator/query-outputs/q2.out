@@ -1,0 +1,14 @@
++--------------------------+-----------+---------+------------+
+| title                    | status    | reviews | avg_rating |
++--------------------------+-----------+---------+------------+
+| Freshmen Welcome Night   | completed |       2 |        4.5 |
+| Intro to Figma           | completed |       2 |        4.5 |
+| Women in Tech Forum      | completed |       2 |        4.5 |
+| Inter-College Debate Cup | cancelled |       0 |       NULL |
+| Paskuhan sa PUP          | completed |       2 |        4.0 |
+| SQL Bootcamp             | published |       0 |       NULL |
+| Web Dev Summit           | published |       0 |       NULL |
+| HackHer 2027             | published |       0 |       NULL |
+| Battle of the Bands      | published |       0 |       NULL |
+| Cloud Careers Talk       | published |       0 |       NULL |
++--------------------------+-----------+---------+------------+

@@ -1,0 +1,6 @@
+[A] 22:21:58.782  locks VIP row FOR UPDATE, remaining = 19
+[B] 22:21:59.785  CALL sp_book_tickets(3, 9, 10, @id)  -> waiting for lock...
+[A] 22:22:02.786  books 10 seats and COMMITs
+[B] 22:22:02.794  lock released, procedure resumes and rejects:
+    ERROR 1644 (45000): Not enough seats left for this ticket type
+Final VIP seats remaining: 9 (never negative)

@@ -1,0 +1,30 @@
+mysql> INSERT INTO booking_items (...) VALUES (20, 6, 1, 100.00);  -- bypasses the procedure
+ERROR 1644 (45000): Cannot book tickets for an event that is not published
+
+mysql> CALL sp_book_tickets(2, 6, 1, @id);    -- event was cancelled
+ERROR 1644 (45000): Event is not open for booking
+
+mysql> CALL sp_book_tickets(2, 7, 15, @id);   -- more than 10 per booking
+ERROR 1644 (45000): Quantity must be between 1 and 10 per booking
+
+mysql> CALL sp_process_payment(21, 'gcash', 'GC-X'); -- already paid
+ERROR 1644 (45000): Only pending bookings can be paid
+
+mysql> CALL sp_cancel_booking(1);             -- event already happened
+ERROR 1644 (45000): Cannot cancel after the event has started
+
+mysql> INSERT INTO reviews (user_id, event_id, rating) VALUES (10, 1, 5);  -- did not attend
+ERROR 1644 (45000): Only attendees with a confirmed booking can review this event
+
+mysql> INSERT INTO reviews (user_id, event_id, rating) VALUES (2, 4, 9);   -- rating out of range
+ERROR 3819 (HY000): Check constraint 'chk_reviews_rating' is violated.
+
+mysql> INSERT INTO ticket_types (event_id, name, price, quantity, ...) VALUES (7, 'Extra', 0, 5, ...);  -- Lab 204 is full
+ERROR 1644 (45000): Total ticket quantity exceeds the venue capacity
+
+mysql> UPDATE ticket_types SET quantity = 3 WHERE ticket_type_id = 7;  -- 5 already sold
+ERROR 1644 (45000): Quantity cannot be lower than tickets already sold
+
+mysql> DELETE FROM venues WHERE venue_id = 1;  -- venue has events
+ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (...)
+

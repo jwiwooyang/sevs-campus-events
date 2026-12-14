@@ -1,0 +1,14 @@
++----------+------------+-----------+--------+------------------+-------------------------------------+----------------+
+| audit_id | table_name | record_id | action | old_value        | new_value                           | changed_by     |
++----------+------------+-----------+--------+------------------+-------------------------------------+----------------+
+|        1 | payments   |        16 | INSERT | NULL             | booking=21 amount=300.00 gcash paid | root@localhost |
+|        2 | bookings   |        21 | UPDATE | status=pending   | status=confirmed                    | root@localhost |
+|        3 | payments   |        17 | INSERT | NULL             | booking=22 amount=300.00 card paid  | root@localhost |
+|        4 | bookings   |        22 | UPDATE | status=pending   | status=confirmed                    | root@localhost |
+|        5 | payments   |        18 | INSERT | NULL             | booking=16 amount=150.00 gcash paid | root@localhost |
+|        6 | bookings   |        16 | UPDATE | status=pending   | status=confirmed                    | root@localhost |
+|        7 | bookings   |        15 | UPDATE | status=confirmed | status=cancelled                    | root@localhost |
+|        8 | payments   |        12 | UPDATE | status=paid      | status=refunded                     | root@localhost |
+|        9 | users      |         2 | UPDATE | password_hash    | password changed                    | root@localhost |
+|       10 | events     |        10 | UPDATE | status=draft     | status=published                    | root@localhost |
++----------+------------+-----------+--------+------------------+-------------------------------------+----------------+

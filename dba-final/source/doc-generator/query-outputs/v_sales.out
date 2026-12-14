@@ -1,0 +1,14 @@
++----------+--------------------------+-----------+--------------------+--------------+---------------+
+| event_id | title                    | status    | confirmed_bookings | tickets_sold | gross_revenue |
++----------+--------------------------+-----------+--------------------+--------------+---------------+
+|        1 | Freshmen Welcome Night   | completed |                  3 |            5 |        250.00 |
+|        2 | Intro to Figma           | completed |                  3 |            3 |          0.00 |
+|        3 | Women in Tech Forum      | completed |                  2 |            3 |        360.00 |
+|        4 | Paskuhan sa PUP          | completed |                  3 |            8 |        980.00 |
+|        5 | Inter-College Debate Cup | cancelled |                  0 |            0 |          0.00 |
+|        6 | Web Dev Summit           | published |                  3 |            6 |       1250.00 |
+|        7 | SQL Bootcamp             | published |                  1 |            1 |          0.00 |
+|        8 | Battle of the Bands      | published |                  2 |            8 |       1000.00 |
+|        9 | HackHer 2027             | published |                  1 |            1 |        200.00 |
+|       10 | Cloud Careers Talk       | published |                  0 |            0 |          0.00 |
++----------+--------------------------+-----------+--------------------+--------------+---------------+

@@ -1,0 +1,10 @@
++---------+-------------+---------------------------------------+-----------+---------------------+
+| user_id | full_name   | email                                 | role      | created_at          |
++---------+-------------+---------------------------------------+-----------+---------------------+
+|       1 | Carla Reyes | carla.reyes@iskolarngbayan.pup.edu.ph | organizer | 2026-07-01 09:00:00 |
+|       2 | Ana Cruz    | ana.cruz@iskolarngbayan.pup.edu.ph    | attendee  | 2026-07-03 10:15:00 |
+|       3 | Ben Lim     | ben.lim@iskolarngbayan.pup.edu.ph     | attendee  | 2026-07-03 11:20:00 |
++---------+-------------+---------------------------------------+-----------+---------------------+
+
+mysql> SELECT password_hash FROM users;
+ERROR 1142 (42000) at line 1: SELECT command denied to user 'sevs_web'@'localhost' for table 'users'

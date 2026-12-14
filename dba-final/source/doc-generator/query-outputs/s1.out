@@ -1,0 +1,9 @@
++---------------------+-------------+--------+
+| title               | ticket      | price  |
++---------------------+-------------+--------+
+| Web Dev Summit      | VIP         | 500.00 |
+| Battle of the Bands | Front Row   | 300.00 |
+| Paskuhan sa PUP     | VIP         | 250.00 |
+| Web Dev Summit      | Regular     | 250.00 |
+| HackHer 2027        | Participant | 200.00 |
++---------------------+-------------+--------+

@@ -1,0 +1,92 @@
+{
+ "audit_log": {
+  "audit_id": "1",
+  "table_name": "payments",
+  "record_id": "16",
+  "action": "INSERT",
+  "old_value": "NULL",
+  "new_value": "booking=21 amount=300.00 ...",
+  "changed_by": "root@localhost",
+  "changed_at": "2026-12-14 22:17:35"
+ },
+ "booking_items": {
+  "booking_item_id": "1",
+  "booking_id": "1",
+  "ticket_type_id": "1",
+  "quantity": "2",
+  "unit_price": "50.00"
+ },
+ "bookings": {
+  "booking_id": "1",
+  "user_id": "2",
+  "status": "confirmed",
+  "booked_at": "2026-08-15 18:00:00"
+ },
+ "categories": {
+  "category_id": "1",
+  "name": "Workshop",
+  "description": "Hands-on learning sessions"
+ },
+ "events": {
+  "event_id": "1",
+  "organizer_id": "1",
+  "organization_id": "3",
+  "venue_id": "1",
+  "category_id": "2",
+  "title": "Freshmen Welcome Night",
+  "description": "Music, games and org boot...",
+  "start_time": "2026-08-22 18:00:00",
+  "end_time": "2026-08-22 22:00:00",
+  "status": "completed",
+  "created_at": "2026-07-15 10:00:00"
+ },
+ "organizations": {
+  "organization_id": "1",
+  "name": "Iskolar Developers Society",
+  "short_name": "IDS",
+  "description": "Student developers buildi...",
+  "created_at": "2026-07-01 09:00:00"
+ },
+ "payments": {
+  "payment_id": "1",
+  "booking_id": "1",
+  "amount": "100.00",
+  "method": "gcash",
+  "status": "paid",
+  "transaction_ref": "GC-2026081500001",
+  "paid_at": "2026-08-15 18:02:00"
+ },
+ "reviews": {
+  "review_id": "1",
+  "user_id": "2",
+  "event_id": "1",
+  "rating": "5",
+  "comment": "Best way to start the sem...",
+  "created_at": "2026-08-23 09:00:00"
+ },
+ "ticket_types": {
+  "ticket_type_id": "1",
+  "event_id": "1",
+  "name": "General",
+  "price": "50.00",
+  "quantity": "300",
+  "sales_start": "2026-07-23 00:00:00",
+  "sales_end": "2026-08-22 18:00:00"
+ },
+ "users": {
+  "user_id": "1",
+  "first_name": "Carla",
+  "last_name": "Reyes",
+  "email": "carla.reyes@iskolarngbaya...",
+  "password_hash": "$2b$10$Qe7Nf0yJm3k2s9Q1oV...",
+  "role": "organizer",
+  "created_at": "2026-07-01 09:00:00"
+ },
+ "venues": {
+  "venue_id": "1",
+  "name": "Main Hall",
+  "building": "Student Center",
+  "room": "NULL",
+  "capacity": "300"
+ }
+}

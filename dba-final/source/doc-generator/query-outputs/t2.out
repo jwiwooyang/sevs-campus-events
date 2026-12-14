@@ -1,0 +1,6 @@
+ERROR 1644 (45000) at line 5: Cannot book tickets for an event that is not published
++-----------------+
+| orphan_bookings |
++-----------------+
+|               0 |
++-----------------+
