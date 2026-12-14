@@ -1,4 +1,4 @@
-import { prisma } from "./db";
+import { prisma } from "./db.js";
 
 // Demo data: run with `npm run seed` (safe to re-run: it clears the tables first).
 await prisma.$transaction([

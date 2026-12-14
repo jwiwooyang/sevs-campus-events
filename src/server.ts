@@ -1,6 +1,6 @@
 import express from "express";
-import { prisma } from "./db";
-import { createBooking, payBooking } from "./bookings";
+import { prisma } from "./db.js";
+import { createBooking, payBooking } from "./bookings.js";
 
 const app = express();
 app.use(express.json());
@@ -116,4 +116,10 @@ app.post("/api/bookings/:id/pay", async (req, res) => {
   }
 });
 
-app.listen(3000, () => console.log("API on http://localhost:3000"));
+// Locally: start a server. On Vercel the exported app runs as a function and public/ is served by the CDN.
+if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT ?? 3000);
+  app.listen(port, () => console.log(`API on http://localhost:${port}`));
+}
+
+export default app;

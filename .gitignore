@@ -8,3 +8,4 @@ generated/
 __pycache__/
 dba-final/*.pdf
 dba-final/*.docx
+.vercel/

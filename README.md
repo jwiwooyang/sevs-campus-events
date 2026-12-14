@@ -45,6 +45,16 @@ The `sevs_web` password in the dump (`ChangeMe!2026`) is a placeholder for local
 
 `npm run studio` opens Prisma Studio to browse the tables.
 
+## Deploy to Vercel
+
+The app deploys to Vercel as is: `src/server.ts` exports the Express app, which runs as a Vercel Function, and `public/` is served by Vercel's CDN.
+
+1. Import this repository in Vercel (framework preset: Express).
+2. Add a hosted PostgreSQL database, for example Neon from the Vercel Marketplace (Storage tab), connected to the project. It sets `DATABASE_URL` (and `DATABASE_URL_UNPOOLED`, which migrations use when present).
+3. Deploy. The `vercel-build` script generates the Prisma client, applies the migrations, and loads the demo data only if the database is empty, so redeploys keep live bookings.
+
+To reset the live demo data, run `npm run seed` locally with `DATABASE_URL` pointing at the hosted database.
+
 ### Front end
 Plain HTML, CSS and JavaScript in `public/`, served by Express.
 - `index.html` home and event list, `event.html` tickets and payment, `ticket.html` a single ticket, `tickets.html` the ticket wallet

@@ -1,4 +1,4 @@
-import { prisma } from "./db";
+import { prisma } from "./db.js";
 
 type Line = { ticketTypeId: number; quantity: number };
 
