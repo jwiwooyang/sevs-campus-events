@@ -2,6 +2,8 @@
 
 SEVS (Sinta Event Starter) is a campus event booking system built as a joint project for our Database Administration and Web Development courses. Students browse events hosted by campus organizations, book tickets, pay, and keep their tickets in a wallet.
 
+Live demo: https://sevs-campus-events.vercel.app
+
 Built by Group 4 (Project Leader / Database Architect, Developer, Business Analyst, Documentation).
 
 ## What's in this repo
