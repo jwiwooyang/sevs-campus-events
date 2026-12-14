@@ -1,3 +1,4 @@
+import path from "node:path";
 import express from "express";
 import { prisma } from "./db.js";
 import { createBooking, payBooking } from "./bookings.js";
@@ -5,6 +6,13 @@ import { createBooking, payBooking } from "./bookings.js";
 const app = express();
 app.use(express.json());
 app.use(express.static("public")); // SEVS front-end (public/*.html)
+
+// On Vercel, public/ is served by the CDN and "/" can reach this function: send the home page.
+app.get("/", (_req, res) => {
+  res.sendFile(path.join(process.cwd(), "public", "index.html"), (err) => {
+    if (err) res.redirect("/index.html");
+  });
+});
 
 const bookingInclude = {
   items: { include: { ticketType: { include: { event: { include: { venue: true, category: true, organization: true } } } } } },
