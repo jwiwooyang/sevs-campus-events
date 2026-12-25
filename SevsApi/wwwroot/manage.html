@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#800000">
+<link rel="stylesheet" href="/css/sevs.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23800000%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-family=%22Helvetica%22 font-weight=%22800%22 font-size=%2216%22 text-anchor=%22middle%22 fill=%22%23f2b705%22%3ES%3C/text%3E%3C/svg%3E">
+<title>Manage events · SEVS</title>
+</head>
+<body>
+<header class="nav" id="nav"></header>
+<main id="main">
+  <section class="section" style="padding-top:24px">
+    <div class="wrap">
+      <header class="page-title">
+        <span class="bracket fade-up" id="whose">Organizer</span>
+        <h1 class="wide" id="title">Manage</h1>
+      </header>
+      <div class="archive-empty" id="not-allowed" style="margin-top:40px" hidden>Only organizer accounts can manage events. Pick Carla, Miguel or Lea in the account menu at the top.</div>
+
+      <div class="manage" id="manage" hidden>
+        <section class="panel" aria-labelledby="form-title">
+          <span class="bracket">01 — Details</span>
+          <h2 id="form-title">New event</h2>
+          <form id="event-form" novalidate>
+            <div class="field">
+              <label for="f-title">Title</label>
+              <input id="f-title" name="title" type="text" required minlength="3" maxlength="150" autocomplete="off" aria-describedby="e-title">
+              <p class="field-error" id="e-title"></p>
+            </div>
+            <div class="field">
+              <label for="f-description">Description (optional)</label>
+              <textarea id="f-description" name="description" maxlength="2000" aria-describedby="e-description"></textarea>
+              <p class="field-error" id="e-description"></p>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="f-organizationId">Organization</label>
+                <select id="f-organizationId" name="organizationId" required aria-describedby="e-organizationId"></select>
+                <p class="field-error" id="e-organizationId"></p>
+              </div>
+              <div class="field">
+                <label for="f-categoryId">Category</label>
+                <select id="f-categoryId" name="categoryId" required aria-describedby="e-categoryId"></select>
+                <p class="field-error" id="e-categoryId"></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-venueId">Venue</label>
+              <select id="f-venueId" name="venueId" required aria-describedby="e-venueId"></select>
+              <p class="field-error" id="e-venueId"></p>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="f-startTime">Starts</label>
+                <input id="f-startTime" name="startTime" type="datetime-local" required aria-describedby="e-startTime">
+                <p class="field-error" id="e-startTime"></p>
+              </div>
+              <div class="field">
+                <label for="f-endTime">Ends</label>
+                <input id="f-endTime" name="endTime" type="datetime-local" required aria-describedby="e-endTime">
+                <p class="field-error" id="e-endTime"></p>
+              </div>
+            </div>
+            <fieldset class="tickets-set" id="tickets-set">
+              <legend>Tickets</legend>
+              <div id="ticket-rows"></div>
+              <p class="field-error" id="e-ticketTypes" style="margin-bottom:10px"></p>
+              <button class="btn btn-ghost btn-sm" type="button" id="add-ticket">Add ticket type</button>
+            </fieldset>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="save">Save draft</button>
+              <button class="btn btn-ghost" type="button" id="stop-edit" hidden>Stop editing</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="manage-list" aria-labelledby="list-title">
+          <span class="bracket">02 — Your events</span>
+          <h2 id="list-title">Your events</h2>
+          <div id="events" aria-live="polite" aria-busy="true"><p class="empty">Loading your events…</p></div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="footer" id="footer"></footer>
+<script type="module" src="/js/manage.js"></script>
+</body>
+</html>

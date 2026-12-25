@@ -9,3 +9,5 @@ __pycache__/
 dba-final/*.pdf
 dba-final/*.docx
 .vercel/
+SevsApi/bin/
+SevsApi/obj/

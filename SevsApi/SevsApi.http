@@ -1,0 +1,25 @@
+### Sample requests. In VS Code, install the "REST Client" extension and click "Send Request".
+@api = http://localhost:5080/api
+
+### 200: published events
+GET {{api}}/events
+
+### 404: no such event
+GET {{api}}/events/999
+
+### 400: missing and wrong values, one message per field
+POST {{api}}/events
+Content-Type: application/json
+
+{ "organizerId": 1, "title": "Hi", "startTime": "2020-01-01T09:00" }
+
+### 403: Ana is an attendee, not an organizer
+POST {{api}}/events
+Content-Type: application/json
+
+{ "organizerId": 2, "title": "Not allowed", "organizationId": 1, "categoryId": 1, "venueId": 2,
+  "startTime": "2027-04-10T13:00", "endTime": "2027-04-10T16:00",
+  "ticketTypes": [{ "name": "Student", "price": 0, "quantity": 30 }] }
+
+### 409: only drafts can be deleted
+DELETE {{api}}/events/6
