@@ -780,27 +780,31 @@ body:not(.home) main { padding-top: 78px; }
 /* the tab: a rounded shoulder that slopes into the folder body */
 .folder-tab {
   position: relative; display: inline-flex; align-items: center; gap: 12px; height: var(--tab-h);
-  margin-left: calc(var(--slot) * 21%); padding: 0 34px 0 24px; border: 0; cursor: pointer;
-  background: var(--c); color: var(--fg); border-radius: 18px 18px 0 0;
+  margin-left: calc(var(--slot) * 21%); padding: 0 18px 0 24px; border: 0; cursor: pointer;
+  background: var(--c); color: var(--fg); border-radius: 18px 0 0 0;
   font: 400 clamp(20px, 2.2vw, 26px)/1 var(--serif); letter-spacing: -.005em; white-space: nowrap; max-width: calc(100% - 300px - var(--slot) * 21%);
 }
-.folder-tab::after { /* sloped right shoulder */
-  content: ""; position: absolute; right: -26px; bottom: 0; width: 34px; height: 100%; background: var(--c);
-  clip-path: path("M0 0 C 14 0 14 46 34 46 L 0 46 Z");
+.folder-tab::after { /* sloped right shoulder: starts flush with the tab top, eases down into the body */
+  content: ""; position: absolute; left: calc(100% - 1px); bottom: 0; width: calc(var(--tab-h) * .9); height: 100%; background: var(--c);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 46' preserveAspectRatio='none'%3E%3Cpath d='M0 0 C9 0 13 5 16 14 L22 32 C25 41 30 46 40 46 L0 46 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 46' preserveAspectRatio='none'%3E%3Cpath d='M0 0 C9 0 13 5 16 14 L22 32 C25 41 30 46 40 46 L0 46 Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 .folder-tab .n { font: 500 10.5px var(--mono); letter-spacing: .06em; opacity: .7; }
 .folder-tab span:not(.n) { overflow: hidden; text-overflow: ellipsis; }
 .folder-body {
-  background: var(--c); color: var(--fg); border-radius: 0 18px 18px 18px; position: relative;
+  background: var(--c); color: var(--fg); border-radius: 0; position: relative; margin-top: -1px;
   display: grid; grid-template-rows: auto 0fr; transition: grid-template-rows 700ms var(--ease-out);
 }
-.folder-body { border-top-left-radius: 18px; }
-.folder.slot0 .folder-body { border-top-left-radius: 0; }
+/* Bodies butt together like a real stack: only the outer corners of the whole stack are rounded */
+.folder:first-child .folder-body { border-top-right-radius: 18px; }
+.folder:first-child:not(.slot0) .folder-body { border-top-left-radius: 18px; }
+.folder:last-child .folder-body { border-radius: 0 0 18px 18px; }
+.folder:first-child:last-child .folder-body { border-radius: 0 18px 18px 18px; }
 .folder-strip { display: flex; justify-content: flex-end; align-items: end; gap: 12px; min-height: calc(var(--tab-h) + 14px); padding: 12px 22px 16px; font: 500 10.5px/1.4 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
 .folder-strip .when { opacity: .75; }
 .folder-inner { overflow: hidden; min-height: 0; }
 .folder.open .folder-body { grid-template-rows: auto 1fr; }
-.folder:hover:not(.open) { transform: translateY(-10px); }
+.folder:hover:not(.open) { transform: translateY(-6px); }
 .folder-content { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; padding: 0 22px 30px; opacity: 0; transform: translateY(12px); transition: opacity 400ms, transform 700ms var(--ease-out); }
 .folder.open:not(:last-child) .folder-content { padding-bottom: calc(var(--tab-h) + 28px); }
 .folder.open .folder-content { opacity: 1; transform: none; transition-delay: 160ms; }
@@ -837,7 +841,7 @@ body:not(.home) main { padding-top: 78px; }
   .soc-title { font-size: 15vw; }
   .row-date b { font-size: 44px; }
   .folders { --tab-h: 40px; }
-  .folder-tab { margin-left: calc(var(--slot) * 12%); max-width: calc(100% - 40px - var(--slot) * 12%); padding: 0 22px 0 16px; }
+  .folder-tab { margin-left: calc(var(--slot) * 12%); max-width: calc(100% - 48px - var(--slot) * 12%); padding: 0 10px 0 16px; }
   .folder-content { grid-template-columns: 1fr; }
   .folder:not(.open) .folder-strip > span { visibility: hidden; }
 }
