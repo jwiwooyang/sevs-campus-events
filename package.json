@@ -12,7 +12,7 @@
     "studio": "prisma studio",
     "postinstall": "prisma generate",
     "seed:if-empty": "tsx src/seed-if-empty.ts",
-    "vercel-build": "prisma generate && prisma migrate deploy && tsx src/seed-if-empty.ts"
+    "vercel-build": "prisma generate && if [ \"$VERCEL_ENV\" = production ]; then prisma migrate deploy && tsx src/seed-if-empty.ts; fi"
   },
   "keywords": [],
   "author": "",

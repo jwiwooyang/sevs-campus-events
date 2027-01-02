@@ -1,0 +1,31 @@
+name: C# version
+on:
+  pull_request:
+    branches: [ef-core-api]
+  push:
+    branches: [ef-core-api, test/csharp-version]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Start MySQL (the runner's own copy, root password "root")
+        run: sudo systemctl start mysql && mysql --version
+      - name: Set up like on a laptop
+        working-directory: SevsApi
+        run: echo root | ./setup.sh --reset
+      - name: Start the app
+        working-directory: SevsApi
+        run: |
+          nohup dotnet run > /tmp/app.log 2>&1 &
+          timeout 90 bash -c 'until curl -sf http://localhost:5080/api/events > /dev/null; do sleep 1; done' || { cat /tmp/app.log; exit 1; }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python SevsApi/check_pages.py
+      - if: always()
+        run: grep -nE "fail:|Exception" -A6 /tmp/app.log | head -60 || true
