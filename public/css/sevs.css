@@ -975,3 +975,50 @@ body:not(.home) main { padding-top: 78px; }
 .auth-switch { border: 0; background: none; font: inherit; font-size: 14px; color: var(--maroon); cursor: pointer; padding: 8px; }
 .checkout-head a { text-decoration: underline; }
 @media (max-width: 560px) { .account-name, .account:has(button) .avatar { display: none; } .nav-links a { white-space: nowrap; } .account:has(button) { padding: 4px 8px; margin-left: 0; } }
+
+/* ---------- Buttons for actions that can't be undone ---------- */
+.btn-danger, .btn-danger:hover { background: var(--danger); color: #fff; }
+
+/* ---------- Manage events (organizer form + list) ---------- */
+.manage[hidden], .btn[hidden] { display: none; }
+.manage { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 56px; align-items: start; margin-top: 40px; }
+.panel { background: #fffdf8; border-radius: 24px; box-shadow: var(--shadow-2); padding: 28px; }
+.panel h2, .manage-list h2 { margin: 6px 0 20px; font: 400 36px/1 var(--serif); letter-spacing: -.01em; }
+.panel .bracket, .manage-list > .bracket { color: var(--maroon); }
+.field { display: grid; align-content: start; gap: 6px; margin-bottom: 16px; min-width: 0; }
+.field label, .tickets-set legend { font: 500 11.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.field input, .field select, .field textarea { width: 100%; min-width: 0; height: 46px; padding: 0 14px; border: 1.5px solid var(--line-strong); border-radius: var(--radius-s); background: #fff; color: var(--ink); font-size: 16px; transition: border-color var(--t-fast), box-shadow var(--t-fast); }
+.field textarea { height: auto; min-height: 92px; padding: 12px 14px; resize: vertical; }
+.field :is(input, select, textarea):focus { outline: none; border-color: var(--maroon); box-shadow: 0 0 0 3px rgba(128,0,0,.14); }
+.field [aria-invalid="true"] { border-color: var(--danger); }
+.field-error { margin: 0; color: var(--danger); font-size: 13px; }
+.field-error:empty { display: none; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.tickets-set { border: 0; margin: 4px 0 20px; padding: 18px 0 0; border-top: 1px dashed var(--line-strong); min-width: 0; }
+.tickets-set legend { float: left; width: 100%; margin-bottom: 12px; padding: 0; }
+.tickets-set legend + * { clear: both; }
+.ticket-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 32px; gap: 0 8px; }
+.ticket-row .remove { align-self: start; margin-top: 21px; width: 32px; height: 46px; border: 0; background: none; cursor: pointer; font-size: 20px; color: var(--muted); }
+.ticket-row .remove:hover { color: var(--danger); }
+.form-actions { display: flex; gap: 10px; }
+.form-actions .btn-primary { flex: 1; }
+.managed { display: grid; grid-template-columns: 1fr auto; gap: 14px 24px; align-items: center; padding: 22px 0; border-top: 1px solid var(--line-strong); }
+.managed.just-saved { animation: just-saved 1800ms var(--ease-out); }
+@keyframes just-saved { from { background: var(--gold-100); box-shadow: 0 0 0 12px var(--gold-100); } }
+.managed h3 { margin: 8px 0 4px; font: 400 30px/1.05 var(--serif); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.managed p { margin: 0; font: 400 12.5px/1.6 var(--mono); color: var(--muted); }
+.managed .sales { text-align: right; font: 400 12px/1.5 var(--mono); color: var(--muted); }
+.managed .sales b { display: block; font: 400 26px/1 var(--serif); color: var(--ink); }
+.managed .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.managed .actions .link-arrow { margin-left: 6px; font-size: 15px; }
+.tag.draft { background: var(--gold); color: var(--maroon-900); box-shadow: none; }
+.tag.published { background: #e6f4ea; color: #1f6b35; box-shadow: none; }
+.tag.cancelled { background: rgba(179,38,30,.1); color: var(--danger); box-shadow: none; }
+@media (max-width: 960px) { .manage { grid-template-columns: minmax(0, 1fr); gap: 48px; } }
+@media (max-width: 640px) {
+  .panel { padding: 22px 18px; }
+  .field-row { grid-template-columns: 1fr; }
+  .managed { grid-template-columns: 1fr; }
+  .managed .sales { text-align: left; }
+  .nav .wrap:has(a[href="/manage.html"]) .brand { font-size: 0; gap: 0; } /* three links: keep only the star */
+}
