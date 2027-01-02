@@ -11,9 +11,10 @@ catch {
 
 const ev = b.items[0].ticketType.event;
 const total = bookingTotal(b);
+const payable = b.status === "pending" && ev.status === "published" && new Date(ev.endTime) > new Date();
 const fresh = param("new") === "1" && b.status === "confirmed";
 document.title = `${ev.title} ticket · SEVS`;
-const heading = fresh ? "You're going!" : b.status === "pending" ? "Almost there" : b.status === "cancelled" ? "Cancelled" : "Your ticket";
+const heading = fresh ? "You're going!" : payable ? "Almost there" : b.status === "pending" ? "Not confirmed" : b.status === "cancelled" ? "Cancelled" : "Your ticket";
 
 page.innerHTML = `
   <div style="width:100%">
@@ -23,15 +24,15 @@ page.innerHTML = `
     <h1 class="ticket-h fade-up" style="--d:80">${esc(ev.title)}</h1>
     <p class="ticket-sub fade-up" style="--d:140">${longDate(ev.startTime)} · ${time(ev.startTime)} · ${esc(ev.venue.name)} · Hosted by ${esc(ev.organization.name)}</p>
     <div class="${fresh && !reduced ? "slot" : ""}" id="slot"><div class="clip">${ticketHTML(b, { flippable: true })}</div></div>
-    <p class="hint">${b.status === "pending" ? (total ? "Pay to confirm your seats." : "Confirm to lock in your seats.") : "Tap the ticket to flip it for door info."}</p>
+    <p class="hint">${b.status === "pending" && !payable ? "This event is no longer open, so this booking can't be confirmed." : b.status === "cancelled" ? "This booking was cancelled and can't be used for entry." : payable ? (total ? "Pay to confirm your seats." : "Confirm to lock in your seats.") : "Tap the ticket to flip it for door info."}</p>
     <ul class="lines fade-up" style="--d:200">
       ${b.items.map((i) => `<li><span>${i.quantity}× ${esc(i.ticketType.name)}</span><span>${peso(i.quantity * Number(i.unitPrice))}</span></li>`).join("")}
       <li><b>Total${b.payment ? ` · ${total ? `paid with ${methodName(b.payment.method)}` : "confirmed"}` : " · not confirmed yet"}</b><b>${peso(total)}</b></li>
     </ul>
     <div class="ticket-actions fade-up" style="--d:260">
-      ${b.status === "pending"
+      ${payable
         ? `<button class="btn btn-primary" id="pay-now" type="button">${total ? `Pay ${peso(total)}` : "Confirm free tickets"}</button>`
-        : `<button class="btn btn-primary" type="button" onclick="print()">Print ticket</button>`}
+        : b.status === "confirmed" ? `<button class="btn btn-primary" type="button" onclick="print()">Print ticket</button>` : ""}
       <a class="btn btn-ghost" href="/tickets.html">All my tickets</a>
     </div>
   </div>`;

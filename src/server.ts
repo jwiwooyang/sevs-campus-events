@@ -1,7 +1,9 @@
 import path from "node:path";
-import express from "express";
+import express, { type ErrorRequestHandler } from "express";
+import type { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "./db.js";
 import { createBooking, payBooking } from "./bookings.js";
+import { ApiError, toId } from "./errors.js";
 
 const app = express();
 app.use(express.json());
@@ -36,14 +38,14 @@ app.get("/api/categories", async (_req, res) => {
 // A user's bookings, newest first, with everything a ticket needs
 app.get("/api/users/:id/bookings", async (req, res) => {
   res.json(await prisma.booking.findMany({
-    where: { userId: Number(req.params.id) },
+    where: { userId: toId(req.params.id) },
     include: bookingInclude,
     orderBy: { bookedAt: "desc" },
   }));
 });
 
 app.get("/api/bookings/:id", async (req, res) => {
-  const booking = await prisma.booking.findUnique({ where: { id: Number(req.params.id) }, include: bookingInclude });
+  const booking = await prisma.booking.findUnique({ where: { id: toId(req.params.id) }, include: bookingInclude });
   booking ? res.json(booking) : res.status(404).json({ error: "Booking not found" });
 });
 
@@ -61,7 +63,7 @@ app.get("/api/events", async (req, res) => {
 // READ one
 app.get("/api/events/:id", async (req, res) => {
   const event = await prisma.event.findUnique({
-    where: { id: Number(req.params.id) },
+    where: { id: toId(req.params.id) },
     include: {
       venue: true,
       category: true,
@@ -85,44 +87,92 @@ app.get("/api/events/:id", async (req, res) => {
   res.json({ ...event, ticketTypes });
 });
 
-// CREATE (organizer)
+// Reads only the event fields a request may set, so a client can't change the id or related records.
+function readEvent(body: unknown) {
+  const input = (body ?? {}) as Record<string, unknown>;
+  const data: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (["organizerId", "organizationId", "venueId", "categoryId"].includes(key)) {
+      data[key] = toId(value, key);
+    } else if (key === "startTime" || key === "endTime") {
+      const date = new Date(typeof value === "string" ? value : NaN);
+      if (Number.isNaN(date.getTime())) throw new ApiError(400, `Invalid ${key}`);
+      data[key] = date;
+    } else if (key === "title") {
+      if (typeof value !== "string" || !value.trim() || value.length > 150) throw new ApiError(400, "Title must be 1 to 150 characters");
+      data[key] = value.trim();
+    } else if (key === "description") {
+      if (value !== null && typeof value !== "string") throw new ApiError(400, "Invalid description");
+      data[key] = value;
+    } else if (key === "status") {
+      if (!["draft", "published", "cancelled", "completed"].includes(value as string)) throw new ApiError(400, "Invalid status");
+      data[key] = value;
+    } else {
+      throw new ApiError(400, `Unknown or read-only field: ${key}`);
+    }
+  }
+  return data;
+}
+
+const checkTimes = (startTime: Date, endTime: Date) => {
+  if (endTime <= startTime) throw new ApiError(400, "The event must end after it starts");
+};
+
+// CREATE (organizer): always starts as a draft
 app.post("/api/events", async (req, res) => {
-  const { organizerId, organizationId, venueId, categoryId, title, description, startTime, endTime } = req.body;
-  const event = await prisma.event.create({
-    data: { organizerId, organizationId, venueId, categoryId, title, description, startTime: new Date(startTime), endTime: new Date(endTime) },
-  });
+  const { status: _status, ...data } = readEvent(req.body);
+  for (const key of ["organizerId", "organizationId", "venueId", "categoryId", "title", "startTime", "endTime"])
+    if (!(key in data)) throw new ApiError(400, `Missing ${key}`);
+  checkTimes(data.startTime as Date, data.endTime as Date);
+  const event = await prisma.event.create({ data: data as Prisma.EventUncheckedCreateInput });
   res.status(201).json(event);
 });
 
 // UPDATE
 app.patch("/api/events/:id", async (req, res) => {
-  const event = await prisma.event.update({ where: { id: Number(req.params.id) }, data: req.body });
-  res.json(event);
+  const id = toId(req.params.id);
+  const data = readEvent(req.body) as Prisma.EventUncheckedUpdateInput & { startTime?: Date; endTime?: Date };
+  const current = await prisma.event.findUnique({ where: { id } });
+  if (!current) throw new ApiError(404, "Event not found");
+  checkTimes(data.startTime ?? current.startTime, data.endTime ?? current.endTime);
+  res.json(await prisma.event.update({ where: { id }, data }));
 });
 
 // DELETE (only drafts; published events are cancelled instead)
 app.delete("/api/events/:id", async (req, res) => {
-  await prisma.event.delete({ where: { id: Number(req.params.id), status: "draft" } });
+  const id = toId(req.params.id);
+  const { count } = await prisma.event.deleteMany({ where: { id, status: "draft" } });
+  if (count === 0) {
+    if (await prisma.event.findUnique({ where: { id } })) throw new ApiError(409, "Only drafts can be deleted");
+    throw new ApiError(404, "Event not found");
+  }
   res.status(204).end();
 });
 
 // Booking + payment
 app.post("/api/bookings", async (req, res) => {
-  try {
-    res.status(201).json(await createBooking(req.body.userId, req.body.lines));
-  } catch (e) {
-    res.status(409).json({ error: (e as Error).message });
-  }
+  res.status(201).json(await createBooking(req.body?.userId, req.body?.lines));
 });
 
 app.post("/api/bookings/:id/pay", async (req, res) => {
-  try {
-    const payment = await payBooking(Number(req.params.id), req.body.method, req.body.transactionRef);
-    res.status(201).json(payment);
-  } catch (e) {
-    res.status(409).json({ error: "This booking is already paid" });
-  }
+  res.status(201).json(await payBooking(toId(req.params.id), req.body?.method, req.body?.transactionRef));
 });
+
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "Not found" });
+});
+
+// Every error leaves as JSON, and database details stay in the server log.
+const onError: ErrorRequestHandler = (err, _req, res, next) => {
+  if (res.headersSent) return next(err);
+  if (err instanceof ApiError) return void res.status(err.status).json({ error: err.message });
+  if (err?.type === "entity.parse.failed") return void res.status(400).json({ error: "Invalid JSON" });
+  if (err?.code === "P2003") return void res.status(400).json({ error: "A linked record does not exist" });
+  if (err?.code === "P2002") return void res.status(409).json({ error: "That value is already in use" });
+  console.error(err);
+  res.status(500).json({ error: "Something went wrong. Please try again." });
+};
+app.use(onError);
 
 // Locally: start a server. On Vercel the exported app runs as a function and public/ is served by the CDN.
 if (!process.env.VERCEL) {

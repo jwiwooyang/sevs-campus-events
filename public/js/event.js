@@ -15,7 +15,8 @@ try {
 document.title = `${event.title} · SEVS`;
 
 const now = new Date();
-const onSale = (t) => now >= new Date(t.salesStart) && now <= new Date(t.salesEnd);
+const open = event.status === "published" && new Date(event.endTime) > now;
+const onSale = (t) => open && now >= new Date(t.salesStart) && now <= new Date(t.salesEnd);
 const qty = Object.fromEntries(event.ticketTypes.map((t) => [t.id, 0]));
 const d = daysUntil(event.startTime);
 
@@ -60,7 +61,7 @@ page.innerHTML = `
     <aside class="checkout" aria-labelledby="get-title">
       <div class="checkout-head scan">
         <span class="bracket">Admit · ${esc(event.organization.shortName)}</span>
-        <h2 id="get-title">${new Date(event.endTime) < now ? "This event has ended" : "Get tickets"}</h2>
+        <h2 id="get-title">${event.status === "cancelled" ? "This event was cancelled" : new Date(event.endTime) <= now ? "This event has ended" : open ? "Get tickets" : "Not open for booking"}</h2>
         <p>Booking as ${esc(me.firstName)} ${esc(me.lastName)}</p>
       </div>
       <div class="checkout-body">

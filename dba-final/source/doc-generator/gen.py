@@ -1,20 +1,22 @@
-import copy, json, re, subprocess, sys
+import copy, json, os, re, subprocess, sys
 import docx
 from docx.shared import Pt, RGBColor, Inches, Emu
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
-sys.path.insert(0, '/tmp/claude-0/w/gen')
 from dictionary import DICT, ORDER
 
-W = '/tmp/claude-0/w'
-CFG = json.load(open(f'{W}/gen/members.json'))
-BUILD = f'{W}/build'
-Q = f'{W}/q'
+# Paths are relative to this script. template.docx, export.csv and new_venues.csv are not in the
+# repository: put them next to this file before running it.
+HERE = os.path.dirname(os.path.abspath(__file__))
+DIAGRAMS = os.path.join(HERE, '..', '..', 'diagrams')
+CFG = json.load(open(f'{HERE}/members.json'))
+BUILD = os.path.join(HERE, '..')
+Q = f'{HERE}/query-outputs'
 MAROON = RGBColor(0x7a, 0x1f, 0x1f)
 
-doc = docx.Document(f'{W}/template.docx')
+doc = docx.Document(f'{HERE}/template.docx')
 P = doc.paragraphs
 BUL0 = copy.deepcopy(P[25]._p.pPr)
 BUL1 = copy.deepcopy(P[27]._p.pPr)
@@ -235,7 +237,7 @@ table([['Sprint', 'Start Date', 'End Date', 'Goals / Tasks', 'Status'],
 # =====================================================================
 heading('II. Database Architecture and Design', page_break=True)
 bullet('Entity Relationship Diagram (ERD):', 'The ERD below shows all 11 tables with their primary keys (PK), foreign keys (FK) and cardinalities in crow\'s-foot notation.')
-image(f'{W}/diag/erd.png', 6.5, 'Figure 1. Entity Relationship Diagram of the SEVS database')
+image(f'{DIAGRAMS}/erd.png', 6.5, 'Figure 1. Entity Relationship Diagram of the SEVS database')
 body_text('Relationships and cardinalities:', 0.5)
 table([['Relationship', 'Cardinality', 'Meaning'],
        ['users - events', '1 : M', 'An organizer account manages many events; each event has one organizer'],
@@ -250,12 +252,12 @@ table([['Relationship', 'Cardinality', 'Meaning'],
        ['audit_log', 'standalone', 'Filled by triggers; stores table name and record id of any audited row']],
       [1.8, 0.9, 3.3], size=8.5)
 bullet('Data Flow Diagram (DFD):', 'The context diagram (Level 0) shows the external entities that exchange data with the system; the Level 1 diagram breaks the system into its six processes and the data stores (tables) they read and write.')
-image(f'{W}/diag/dfd0.png', 6.3, 'Figure 2. DFD Level 0 (context diagram)')
-image(f'{W}/diag/dfd1.png', 4.9, 'Figure 3. DFD Level 1: processes, data stores and flows (dashed lines are trigger writes to the audit log)')
+image(f'{DIAGRAMS}/dfd0.png', 6.3, 'Figure 2. DFD Level 0 (context diagram)')
+image(f'{DIAGRAMS}/dfd1.png', 4.9, 'Figure 3. DFD Level 1: processes, data stores and flows (dashed lines are trigger writes to the audit log)')
 bullet('Data Dictionary:', 'One table per database table. Sample data comes from the rows in the submitted dump.')
 
-samples = json.load(open(f'{W}/gen/samples.json'))
-cols_info = json.load(open(f'{W}/gen/columns.json'))
+samples = json.load(open(f'{HERE}/samples.json'))
+cols_info = json.load(open(f'{HERE}/columns.json'))
 for tname in ORDER:
     desc, cols = DICT[tname]
     info = {c['col']: c for c in cols_info[tname]}
@@ -388,9 +390,9 @@ code("START TRANSACTION;\nSELECT ticket_type_id, name, price FROM ticket_types W
 bullet('Data Import/Export')
 bullet('', 'Export scenario: on event day the registration desk needs the confirmed attendee list of the Web Dev Summit as a CSV file it can open in Excel or Google Sheets. A header row is added with UNION ALL; fields are comma-separated and quoted.', 1)
 code(read(f'{BUILD}/05_import_export.sql').split('-- Import:')[0].split('\n', 2)[2].strip(), 'Export (SELECT ... INTO OUTFILE)')
-output(read('/tmp/claude-0/w/export.csv'), 'web_dev_summit_attendees.csv')
+output(read(f'{HERE}/export.csv'), 'web_dev_summit_attendees.csv')
 bullet('', 'Import scenario: the university facilities office sends a CSV of newly available venues. LOAD DATA INFILE loads it in one statement; IGNORE 1 LINES skips the header, and NULLIF turns empty room numbers into NULL. Rows that break a constraint (duplicate name, capacity 0) are rejected.', 1)
-code(read('/tmp/claude-0/w/new_venues.csv').strip(), 'new_venues.csv')
+code(read(f'{HERE}/new_venues.csv').strip(), 'new_venues.csv')
 code("LOAD DATA INFILE '/var/lib/mysql-files/new_venues.csv'\n" + read(f'{BUILD}/05_import_export.sql').split("LOAD DATA INFILE '/var/lib/mysql-files/new_venues.csv'\n")[1].split('SELECT * FROM venues;')[0].strip(), 'Import (LOAD DATA INFILE)')
 output(read(f'{Q}/import.out'), 'Result: venues 7-9 were imported')
 bullet('', 'Both statements read and write only inside the folder set by secure_file_priv (/var/lib/mysql-files/ on Linux; C:\\ProgramData\\MySQL\\MySQL Server 8.0\\Uploads\\ on Windows), and the account needs the FILE privilege.', 1)
