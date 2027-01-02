@@ -30,6 +30,9 @@ export const nextPath = () => {
 };
 export const loginUrl = () => `/login.html?next=${encodeURIComponent(location.pathname + location.search)}`;
 
+/** Organizers and admins can create and manage events. */
+export const canManage = (user) => user?.role === "organizer" || user?.role === "admin";
+
 /** Draws the nav and returns the signed-in user, or null. Pages for one account pass { required: true }. */
 export async function renderNav(active, { required = false } = {}) {
   const me = await api("/api/me");
@@ -42,6 +45,7 @@ export async function renderNav(active, { required = false } = {}) {
       <nav class="nav-links" aria-label="Main">
         <a href="/#events" ${active === "events" ? 'aria-current="page"' : ""}>Events</a>
         <a href="/tickets.html" ${active === "tickets" ? 'aria-current="page"' : ""}>My Tickets<span class="badge" id="ticket-count" hidden></span></a>
+        ${canManage(me) ? `<a href="/manage.html" ${active === "manage" ? 'aria-current="page"' : ""}>Manage</a>` : ""}
       </nav>
       <span class="nav-spacer"></span>
       ${me ? `<span class="account"><span class="avatar" aria-hidden="true">${esc(me.firstName[0])}</span><span class="account-name">${esc(me.firstName)}</span><button id="sign-out" type="button">Sign out</button></span>`

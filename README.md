@@ -65,6 +65,10 @@ Plain HTML, CSS and JavaScript in `public/`, served by Express.
 - `css/sevs.css` is the design system (PUP maroon and gold), `js/app.js` holds shared helpers and the ticket component
 - `login.html` signs in or creates an account. Bookings are private to the account that made them.
 
+## Managing events
+
+Organizers get a **Manage** link (`manage.html`) to create drafts with ticket types, edit, publish, cancel and delete events. Cancelling a published event also cancels its bookings and marks their payments as refunded.
+
 ## Accounts
 
 - Demo attendees: `ana@school.edu` and `ben@school.edu`, password `sevs-demo`. They are public, so anyone can see their bookings.
