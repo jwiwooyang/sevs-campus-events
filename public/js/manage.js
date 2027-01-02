@@ -122,7 +122,6 @@ function startCreating() {
   clearErrors();
   rows.innerHTML = "";
   addTicketRow({ name: "Student" });
-  $("#tickets-set").hidden = false;
   $("#stop-edit").hidden = true;
   $("#form-title").textContent = "New event";
   save.textContent = "Save draft";
@@ -138,7 +137,8 @@ function startEditing(event) {
   form.venueId.value = event.venue.id;
   form.startTime.value = toManila(event.startTime);
   form.endTime.value = toManila(event.endTime);
-  $("#tickets-set").hidden = true; // tickets are set when the event is created
+  rows.innerHTML = "";
+  event.ticketTypes.forEach(addTicketRow);
   $("#stop-edit").hidden = false;
   $("#form-title").textContent = "Edit event";
   save.textContent = "Save changes";
@@ -147,7 +147,7 @@ function startEditing(event) {
 }
 
 let rowNumber = 0;
-function addTicketRow({ name = "" } = {}) {
+function addTicketRow({ id = "", name = "", price = "", quantity = "" } = {}) {
   const n = rowNumber++;
   const field = (key, label, attrs) => `
     <div class="field">
@@ -157,10 +157,11 @@ function addTicketRow({ name = "" } = {}) {
     </div>`;
   const row = document.createElement("div");
   row.className = "ticket-row";
+  row.dataset.id = id; // empty for a new ticket type
   row.innerHTML = `
     ${field("name", "Name", `type="text" maxlength="50" value="${esc(name)}"`)}
-    ${field("price", "Price ₱", 'type="number" min="0" max="100000" step="0.01" inputmode="decimal"')}
-    ${field("quantity", "Seats", 'type="number" min="1" max="100000" step="1" inputmode="numeric"')}
+    ${field("price", "Price ₱", `type="number" min="0" max="100000" step="0.01" inputmode="decimal" value="${Number(price) || (price === "" ? "" : 0)}"`)}
+    ${field("quantity", "Seats", `type="number" min="1" max="100000" step="1" inputmode="numeric" value="${quantity}"`)}
     <button class="remove" type="button" aria-label="Remove this ticket type">×</button>`;
   rows.append(row);
   updateRowButtons();
@@ -202,6 +203,7 @@ function problemWith(input) {
 }
 
 const readTickets = () => [...rows.children].map((row) => ({
+  ...(row.dataset.id && { id: Number(row.dataset.id) }),
   name: $('[data-ticket="name"]', row).value.trim(),
   price: Number($('[data-ticket="price"]', row).value),
   quantity: Number($('[data-ticket="quantity"]', row).value),
@@ -216,13 +218,13 @@ function validate() {
   if (startTime.value && manilaTime(startTime.value) <= new Date()) setError(startTime, "The start must be in the future");
   if (startTime.value && endTime.value && endTime.value <= startTime.value) setError(endTime, "The end must be after the start");
 
-  const tickets = editing ? editing.ticketTypes : readTickets();
+  const tickets = readTickets();
   const seats = tickets.reduce((s, t) => s + t.quantity, 0);
   const venue = venues.find((v) => v.id === Number(venueId.value));
   if (venue && seats > venue.capacity) setError(venueId, `${venue.name} holds ${venue.capacity} people, but this event has ${seats} seats`);
 
   const names = tickets.map((t) => t.name.toLowerCase());
-  const repeated = !editing && new Set(names).size < names.length;
+  const repeated = new Set(names).size < names.length;
   if (repeated) $("#e-ticketTypes").textContent = "Each ticket type needs its own name";
 
   const firstBad = inputs().find((i) => i.getAttribute("aria-invalid") === "true");
@@ -246,6 +248,7 @@ form.addEventListener("submit", async (e) => {
     venueId: Number(form.venueId.value),
     startTime: manilaTime(form.startTime.value),
     endTime: manilaTime(form.endTime.value),
+    ticketTypes: readTickets(),
   };
   const label = save.textContent;
   save.disabled = true;
@@ -254,12 +257,12 @@ form.addEventListener("submit", async (e) => {
     const wasEditing = editing;
     const saved = wasEditing
       ? await api(`/api/events/${wasEditing.id}`, { method: "PATCH", body: JSON.stringify(body) })
-      : await api("/api/events", { method: "POST", body: JSON.stringify({ ...body, ticketTypes: readTickets() }) });
+      : await api("/api/events", { method: "POST", body: JSON.stringify(body) });
     upsert(saved);
     startCreating();
     toast(wasEditing ? "Changes saved" : "Draft saved. Publish it when you're ready.");
   } catch (x) {
-    toast(x.message, { error: true });
+    toast(x.message, { error: true, ms: 5000 });
     save.textContent = label;
   }
   save.disabled = false;

@@ -1,4 +1,4 @@
-import { api, renderNav, peso, esc, param, ticketHTML, tilt, longDate, time, methodName, bookingTotal, paySheet, confetti, reduced } from "./app.js";
+import { api, renderNav, peso, esc, param, toast, ticketHTML, tilt, longDate, time, methodName, bookingTotal, paySheet, confetti, reduced } from "./app.js";
 
 await renderNav("tickets", { required: true });
 const page = document.querySelector("#main");
@@ -24,14 +24,14 @@ page.innerHTML = `
     <h1 class="ticket-h fade-up" style="--d:80">${esc(ev.title)}</h1>
     <p class="ticket-sub fade-up" style="--d:140">${longDate(ev.startTime)} · ${time(ev.startTime)} · ${esc(ev.venue.name)} · Hosted by ${esc(ev.organization.name)}</p>
     <div class="${fresh && !reduced ? "slot" : ""}" id="slot"><div class="clip">${ticketHTML(b, { flippable: true })}</div></div>
-    <p class="hint">${b.status === "pending" && !payable ? "This event is no longer open, so this booking can't be confirmed." : b.status === "cancelled" ? "This booking was cancelled, or its 24-hour hold ran out. It can't be used for entry." : payable ? (total ? "Pay to confirm your seats." : "Confirm to lock in your seats.") : "Tap the ticket to flip it for door info."}</p>
+    <p class="hint">${b.status === "pending" && !payable ? "This event is no longer open, so this booking can't be confirmed." : b.status === "cancelled" ? "This booking was cancelled, so it can't be used for entry." : payable ? (total ? "Pay to confirm your seats." : "Confirm to lock in your seats.") : "Tap the ticket to flip it for door info."}</p>
     <ul class="lines fade-up" style="--d:200">
       ${b.items.map((i) => `<li><span>${i.quantity}× ${esc(i.ticketType.name)}</span><span>${peso(i.quantity * Number(i.unitPrice))}</span></li>`).join("")}
       <li><b>Total${b.payment ? ` · ${total ? `paid with ${methodName(b.payment.method)}` : "confirmed"}` : " · not confirmed yet"}</b><b>${peso(total)}</b></li>
     </ul>
     <div class="ticket-actions fade-up" style="--d:260">
       ${payable
-        ? `<button class="btn btn-primary" id="pay-now" type="button">${total ? `Pay ${peso(total)}` : "Confirm free tickets"}</button>`
+        ? `<button class="btn btn-primary" id="pay-now" type="button">${total ? `Pay ${peso(total)}` : "Confirm free tickets"}</button><button class="btn btn-ghost" id="cancel" type="button">Cancel booking</button>`
         : b.status === "confirmed" ? `<button class="btn btn-primary" type="button" onclick="print()">Print ticket</button>` : ""}
       <a class="btn btn-ghost" href="/tickets.html">All my tickets</a>
     </div>
@@ -54,4 +54,19 @@ if (fresh) {
 }
 page.querySelector("#pay-now")?.addEventListener("click", () =>
   paySheet(b, { onPaid: () => (location.href = `/ticket.html?id=${b.id}&new=1`) }));
+
+// First click asks, second click cancels
+const cancel = page.querySelector("#cancel");
+cancel?.addEventListener("click", async () => {
+  if (!cancel.dataset.sure) {
+    cancel.dataset.sure = "1";
+    cancel.textContent = "Yes, give up my seats";
+    cancel.classList.add("btn-danger");
+    setTimeout(() => { delete cancel.dataset.sure; cancel.textContent = "Cancel booking"; cancel.classList.remove("btn-danger"); }, 5000);
+    return;
+  }
+  cancel.disabled = true;
+  try { await api(`/api/bookings/${b.id}/cancel`, { method: "POST" }); location.reload(); }
+  catch (x) { toast(x.message, { error: true }); cancel.disabled = false; }
+});
 tilt();

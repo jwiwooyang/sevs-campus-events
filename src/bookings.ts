@@ -117,3 +117,13 @@ export async function payBooking(userId: number, bookingId: number, method: unkn
     return payment;
   });
 }
+
+// Lets someone give back an unpaid booking. The status check is part of the update, so a payment
+// that lands at the same moment wins or loses cleanly.
+export async function cancelBooking(userId: number, bookingId: number) {
+  const { count } = await prisma.booking.updateMany({ where: { id: bookingId, userId, status: "pending" }, data: { status: "cancelled" } });
+  if (count) return;
+  const booking = await prisma.booking.findUnique({ where: { id: bookingId } });
+  if (!booking || booking.userId !== userId) throw new ApiError(404, "Booking not found");
+  throw new ApiError(409, booking.status === "cancelled" ? "This booking is already cancelled" : "Paid or confirmed bookings can't be cancelled here");
+}
