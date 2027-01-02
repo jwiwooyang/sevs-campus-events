@@ -18,7 +18,7 @@ Built by Group 4 (Project Leader / Database Architect, Developer, Business Analy
 
 ## Database
 
-Ten core tables: `users`, `organizations`, `venues`, `categories`, `events`, `ticket_types`, `bookings`, `booking_items`, `payments`, `reviews`. The MySQL version adds an `audit_log` table filled by triggers.
+Ten core tables, plus `sessions` for sign-in: `users`, `organizations`, `venues`, `categories`, `events`, `ticket_types`, `bookings`, `booking_items`, `payments`, `reviews`. The MySQL version adds an `audit_log` table filled by triggers.
 
 MySQL highlights (`dba-final/`):
 - 5 views and a `fn_seats_remaining` function
@@ -53,7 +53,9 @@ The app deploys to Vercel as is: `src/server.ts` exports the Express app, which 
 
 1. Import this repository in Vercel (framework preset: Express).
 2. Add a hosted PostgreSQL database, for example Neon from the Vercel Marketplace (Storage tab), connected to the project. It sets `DATABASE_URL` (and `DATABASE_URL_UNPOOLED`, which migrations use when present).
-3. Deploy. The `vercel-build` script generates the Prisma client, applies the migrations, and loads the demo data only if the database is empty, so redeploys keep live bookings.
+3. Deploy. The `vercel-build` script generates the Prisma client, applies the migrations, and loads the demo data only if the database is empty, so redeploys keep live bookings. Preview deployments share the live database, so they skip the migrations and the demo data: a preview that needs a new migration only works fully after it is merged.
+
+If you loaded local data while PostgreSQL was set to Manila time, run `npm run seed` again: older versions saved those times 8 hours off.
 
 To reset the live demo data, run `npm run seed` locally with `DATABASE_URL` pointing at the hosted database.
 
@@ -61,4 +63,12 @@ To reset the live demo data, run `npm run seed` locally with `DATABASE_URL` poin
 Plain HTML, CSS and JavaScript in `public/`, served by Express.
 - `index.html` home and event list, `event.html` tickets and payment, `ticket.html` a single ticket, `tickets.html` the ticket wallet
 - `css/sevs.css` is the design system (PUP maroon and gold), `js/app.js` holds shared helpers and the ticket component
-- The account menu in the top bar is a demo login: pick who you are booking as.
+- `login.html` signs in or creates an account. Bookings are private to the account that made them.
+
+## Accounts
+
+- Demo attendees: `ana@school.edu` and `ben@school.edu`, password `sevs-demo`. They are public, so anyone can see their bookings.
+- New sign-ups are attendees. Only organizers and admins can create events, and organizers can change only their own.
+- The demo organizer, `carla@school.edu`, is locked until you give it a private password: `npm run set-password -- carla@school.edu` (uses `DATABASE_URL`).
+- Sign-ins last 7 days and are stored in the `sessions` table.
+- Unpaid bookings hold their seats for 24 hours, then are cancelled.

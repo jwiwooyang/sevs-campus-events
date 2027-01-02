@@ -22,17 +22,18 @@ export const methodName = (m) => ({ gcash: "GCash", card: "Card", cash: "Cash" }
 export const bookingTotal = (b) => b.items.reduce((s, i) => s + i.quantity * Number(i.unitPrice), 0);
 export const daysUntil = (d) => Math.ceil((new Date(d) - new Date()) / 864e5);
 
-// ---------- Demo account (stands in for login until auth is added) ----------
-export const currentUserId = () => Number(localStorage.getItem("sevs:user")) || null;
+// ---------- Account ----------
+/** Where to go after signing in. Only paths on this site are allowed. */
+export const nextPath = () => {
+  const url = new URL(param("next") ?? "/", location.origin);
+  return url.origin === location.origin ? url.pathname + url.search + url.hash : "/";
+};
+export const loginUrl = () => `/login.html?next=${encodeURIComponent(location.pathname + location.search)}`;
 
-export async function renderNav(active) {
-  const users = await api("/api/users");
-  let uid = currentUserId();
-  if (!users.some((u) => u.id === uid)) {
-    uid = (users.find((u) => u.role === "attendee") ?? users[0])?.id;
-    localStorage.setItem("sevs:user", uid);
-  }
-  const me = users.find((u) => u.id === uid);
+/** Draws the nav and returns the signed-in user, or null. Pages for one account pass { required: true }. */
+export async function renderNav(active, { required = false } = {}) {
+  const me = await api("/api/me");
+  if (!me && required) { location.replace(loginUrl()); await new Promise(() => {}); }
   const nav = document.querySelector("#nav");
   nav.innerHTML = `
     <a class="skip" href="#main">Skip to content</a>
@@ -43,25 +44,20 @@ export async function renderNav(active) {
         <a href="/tickets.html" ${active === "tickets" ? 'aria-current="page"' : ""}>My Tickets<span class="badge" id="ticket-count" hidden></span></a>
       </nav>
       <span class="nav-spacer"></span>
-      <label class="account" title="Demo account: choose who you are booking as">
-        <span class="avatar">${esc(me?.firstName?.[0] ?? "?")}</span>
-        <span class="sr-only">Signed in as</span>
-        <select id="who">
-          ${users.map((u) => `<option value="${u.id}" ${u.id === uid ? "selected" : ""}>${esc(u.firstName)} ${esc(u.lastName)}</option>`).join("")}
-        </select>
-      </label>
+      ${me ? `<span class="account"><span class="avatar" aria-hidden="true">${esc(me.firstName[0])}</span><span class="account-name">${esc(me.firstName)}</span><button id="sign-out" type="button">Sign out</button></span>`
+        : active === "login" ? "" : `<a class="account account-in" href="${esc(loginUrl())}">Sign in</a>`}
     </div>`;
-  document.querySelector("#who").addEventListener("change", (e) => {
-    localStorage.setItem("sevs:user", e.target.value);
-    location.reload();
+  document.querySelector("#sign-out")?.addEventListener("click", async () => {
+    try { await api("/api/logout", { method: "POST" }); location.href = "/"; }
+    catch (x) { toast(x.message, { error: true }); }
   });
 
   // Upcoming-ticket count badge
-  api(`/api/users/${uid}/bookings`).then((bs) => {
+  if (me) api("/api/me/bookings").then((bs) => {
     const n = bs.filter((b) => b.status !== "cancelled" && new Date(b.items[0]?.ticketType.event.endTime) > new Date()).length;
     const badge = document.querySelector("#ticket-count");
     if (n) { badge.textContent = n; badge.hidden = false; }
-  });
+  }).catch(() => {}); // the badge is a nicety: the page works without it
 
   // Nav: hairline once scrolled; slides away on scroll down, back on scroll up
   let last = scrollY;
@@ -159,7 +155,7 @@ export function paySheet(booking, { onPaid } = {}) {
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pay-title">
         <div class="grabber" aria-hidden="true"></div>
         <h2 id="pay-title">Pay for your tickets</h2>
-        <p class="hold">● Seats held for you</p>
+        <p class="hold">● Seats held for 24 hours</p>
         <div class="segmented" role="group" aria-label="Payment method">
           <button type="button" aria-pressed="true" data-m="gcash">GCash</button>
           <button type="button" aria-pressed="false" data-m="card">Card</button>
@@ -169,7 +165,7 @@ export function paySheet(booking, { onPaid } = {}) {
         <div class="total"><span>Total</span><b class="pay-total num"></b></div>
         <button class="btn btn-primary btn-block pay-go" type="button">Pay</button>
         <button class="btn btn-ghost btn-block pay-later" type="button" style="margin-top:10px">Pay later</button>
-        <p class="note">Demo payment: no money is charged. Unpaid bookings stay in My Tickets.</p>
+        <p class="note">Demo payment: no money is charged. Unpaid bookings are cancelled after 24 hours.</p>
       </div>`;
     document.body.append(scrim);
   }
@@ -225,7 +221,7 @@ export function paySheet(booking, { onPaid } = {}) {
       go.textContent = label(method);
     }
   };
-  scrim.querySelector(".pay-later").onclick = () => { close(); toast("Saved to My Tickets. Pay any time before the event."); };
+  scrim.querySelector(".pay-later").onclick = () => { close(); toast("Saved to My Tickets. Pay within 24 hours to keep your seats."); };
   scrim.onclick = (e) => { if (e.target === scrim) close(); };
 
   scrim.setAttribute("aria-hidden", "false");

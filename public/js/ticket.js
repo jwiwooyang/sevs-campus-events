@@ -1,6 +1,6 @@
 import { api, renderNav, peso, esc, param, ticketHTML, tilt, longDate, time, methodName, bookingTotal, paySheet, confetti, reduced } from "./app.js";
 
-await renderNav("tickets");
+await renderNav("tickets", { required: true });
 const page = document.querySelector("#main");
 let b;
 try { b = await api(`/api/bookings/${param("id")}`); }
@@ -24,7 +24,7 @@ page.innerHTML = `
     <h1 class="ticket-h fade-up" style="--d:80">${esc(ev.title)}</h1>
     <p class="ticket-sub fade-up" style="--d:140">${longDate(ev.startTime)} · ${time(ev.startTime)} · ${esc(ev.venue.name)} · Hosted by ${esc(ev.organization.name)}</p>
     <div class="${fresh && !reduced ? "slot" : ""}" id="slot"><div class="clip">${ticketHTML(b, { flippable: true })}</div></div>
-    <p class="hint">${b.status === "pending" && !payable ? "This event is no longer open, so this booking can't be confirmed." : b.status === "cancelled" ? "This booking was cancelled and can't be used for entry." : payable ? (total ? "Pay to confirm your seats." : "Confirm to lock in your seats.") : "Tap the ticket to flip it for door info."}</p>
+    <p class="hint">${b.status === "pending" && !payable ? "This event is no longer open, so this booking can't be confirmed." : b.status === "cancelled" ? "This booking was cancelled, or its 24-hour hold ran out. It can't be used for entry." : payable ? (total ? "Pay to confirm your seats." : "Confirm to lock in your seats.") : "Tap the ticket to flip it for door info."}</p>
     <ul class="lines fade-up" style="--d:200">
       ${b.items.map((i) => `<li><span>${i.quantity}× ${esc(i.ticketType.name)}</span><span>${peso(i.quantity * Number(i.unitPrice))}</span></li>`).join("")}
       <li><b>Total${b.payment ? ` · ${total ? `paid with ${methodName(b.payment.method)}` : "confirmed"}` : " · not confirmed yet"}</b><b>${peso(total)}</b></li>
