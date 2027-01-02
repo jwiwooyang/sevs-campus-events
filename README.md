@@ -11,6 +11,7 @@ Built by Group 4 (Project Leader / Database Architect, Developer, Business Analy
 | Path | What it is |
 | --- | --- |
 | `src/`, `public/`, `prisma/` | The web app: Node.js + Express + Prisma 7 + PostgreSQL, with a plain HTML/CSS/JS front end |
+| `docs/database.md` | ERD and data dictionary for the web app's PostgreSQL database |
 | `phase1_schema.sql` | Hand-written Phase 1 PostgreSQL schema |
 | `dba-final/campus_events.sql` | DBA final: MySQL 8 dump with DDL, sample data, views, stored procedures, triggers and roles |
 | `dba-final/diagrams/` | ERD and DFD images |
