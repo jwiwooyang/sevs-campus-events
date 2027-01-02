@@ -9,6 +9,8 @@
     "seed": "tsx src/seed.ts",
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit --strict --skipLibCheck --module nodenext --target es2023 --types node src/*.ts test/*.ts",
+    "test": "tsx --test --test-force-exit test/*.test.ts",
     "set-password": "tsx src/set-password.ts",
     "studio": "prisma studio",
     "postinstall": "prisma generate",

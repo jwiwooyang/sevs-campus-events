@@ -1,4 +1,5 @@
 import { Prisma } from "../generated/prisma/client.js";
+import { releaseExpiredHolds } from "./bookings.js";
 import { prisma } from "./db.js";
 import { ApiError, toId } from "./errors.js";
 
@@ -99,23 +100,53 @@ export async function createEvent(user: NonNullable<User>, body: any) {
   });
 }
 
-export async function updateEvent(user: User, id: number, body: unknown) {
-  const data = readFields(body);
-  const event = await findOwn(user, id);
-  if (!["draft", "published"].includes(event.status) || event.endTime <= new Date())
-    throw new ApiError(409, "Past or cancelled events can't be edited");
-  const startTime = data.startTime ?? event.startTime;
-  await checkPlan(startTime, data.endTime ?? event.endTime, data.venueId ?? event.venueId, event.ticketTypes.reduce((s, t) => s + t.quantity, 0));
+// Saves the event's details and, when ticketTypes is sent, its full list of ticket types:
+// entries with an id are changed, entries without one are added, and missing ones are removed.
+export async function updateEvent(user: User, id: number, body: any) {
+  const { ticketTypes, ...rest } = body ?? {};
+  const data = readFields(rest);
+  const wanted = ticketTypes === undefined ? null
+    : readTickets(ticketTypes).map((t, i) => ({ ...t, id: ticketTypes[i].id == null ? null : toId(ticketTypes[i].id, "ticket type") }));
+  await findOwn(user, id);
+  await releaseExpiredHolds();
 
-  // Sales that closed at the old start follow the new one, and none may run past it.
-  const moved = event.ticketTypes.filter((t) => t.salesEnd.getTime() === event.startTime.getTime() || t.salesEnd > startTime);
-  const late = moved.find((t) => t.salesStart >= startTime);
-  if (late) throw new ApiError(400, `${late.name} tickets only go on sale after this start time`);
-  const [, saved] = await prisma.$transaction([
-    prisma.ticketType.updateMany({ where: { id: { in: moved.map((t) => t.id) } }, data: { salesEnd: startTime } }),
-    prisma.event.update({ where: { id }, data, include }),
-  ]);
-  return prisma.event.findUniqueOrThrow({ where: { id: saved.id }, include });
+  return prisma.$transaction(async (tx) => {
+    // Same lock as a booking, so seats can't be sold while their number changes.
+    await tx.$queryRaw`SELECT ticket_type_id FROM ticket_types WHERE event_id = ${id} ORDER BY ticket_type_id FOR UPDATE`;
+    const event = await tx.event.findUniqueOrThrow({ where: { id }, include });
+    if (!["draft", "published"].includes(event.status) || event.endTime <= new Date())
+      throw new ApiError(409, "Past or cancelled events can't be edited");
+    const startTime = data.startTime ?? event.startTime;
+    const seats = (wanted ?? event.ticketTypes).reduce((s, t) => s + t.quantity, 0);
+    await checkPlan(startTime, data.endTime ?? event.endTime, data.venueId ?? event.venueId, seats);
+
+    const ids = wanted?.flatMap((t) => t.id ?? []) ?? [];
+    if (new Set(ids).size < ids.length || ids.some((x) => !event.ticketTypes.some((t) => t.id === x))) throw new ApiError(400, "Unknown ticket type");
+    const removed = wanted ? event.ticketTypes.filter((t) => !ids.includes(t.id)) : [];
+    for (const t of removed)
+      if (await tx.bookingItem.count({ where: { ticketTypeId: t.id } })) throw new ApiError(409, `${t.name} has bookings, so it can't be removed`);
+    await tx.ticketType.deleteMany({ where: { id: { in: removed.map((t) => t.id) } } });
+
+    // Sales that closed at the old start follow the new one, and none may run past it.
+    const kept = event.ticketTypes.filter((t) => !removed.includes(t));
+    const moved = kept.filter((t) => t.salesEnd.getTime() === event.startTime.getTime() || t.salesEnd > startTime);
+    const late = moved.find((t) => t.salesStart >= startTime);
+    if (late) throw new ApiError(400, `${late.name} tickets only go on sale after this start time`);
+    await tx.ticketType.updateMany({ where: { id: { in: moved.map((t) => t.id) } }, data: { salesEnd: startTime } });
+
+    for (const { id: ticketTypeId, ...fields } of wanted ?? []) {
+      if (ticketTypeId === null) {
+        await tx.ticketType.create({ data: { ...fields, eventId: id, salesStart: new Date(), salesEnd: startTime } });
+        continue;
+      }
+      const held = await tx.bookingItem.aggregate({ _sum: { quantity: true }, where: { ticketTypeId, booking: { status: { not: "cancelled" } } } });
+      const taken = held._sum.quantity ?? 0;
+      if (fields.quantity < taken) throw new ApiError(409, `${taken} ${fields.name} seats are already booked, so keep at least that many`);
+      // Existing bookings keep the price they were made at (BR8).
+      await tx.ticketType.update({ where: { id: ticketTypeId }, data: fields });
+    }
+    return tx.event.update({ where: { id }, data, include });
+  });
 }
 
 export async function changeStatus(user: User, id: number, status: unknown) {

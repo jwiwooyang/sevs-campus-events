@@ -2,7 +2,7 @@ import path from "node:path";
 import express, { type ErrorRequestHandler } from "express";
 import { prisma } from "./db.js";
 import { currentUser, requireOrganizer, requireUser, signIn, signOut, signUp } from "./auth.js";
-import { createBooking, payBooking, releaseExpiredHolds } from "./bookings.js";
+import { cancelBooking, createBooking, payBooking, releaseExpiredHolds } from "./bookings.js";
 import { ApiError, toId } from "./errors.js";
 import { canManage, changeStatus, createEvent, deleteEvent, listManaged, updateEvent } from "./events.js";
 
@@ -28,10 +28,10 @@ app.get("/api/me", async (req, res) => {
   res.json(await currentUser(req));
 });
 app.post("/api/signup", async (req, res) => {
-  res.status(201).json(await signUp(res, req.body));
+  res.status(201).json(await signUp(req, res, req.body));
 });
 app.post("/api/login", async (req, res) => {
-  res.json(await signIn(res, req.body));
+  res.json(await signIn(req, res, req.body));
 });
 app.post("/api/logout", async (req, res) => {
   await signOut(req, res);
@@ -131,6 +131,11 @@ app.delete("/api/events/:id", async (req, res) => {
 // Booking + payment
 app.post("/api/bookings", async (req, res) => {
   res.status(201).json(await createBooking((await requireUser(req)).id, req.body?.lines));
+});
+
+app.post("/api/bookings/:id/cancel", async (req, res) => {
+  await cancelBooking((await requireUser(req)).id, toId(req.params.id));
+  res.status(204).end();
 });
 
 app.post("/api/bookings/:id/pay", async (req, res) => {

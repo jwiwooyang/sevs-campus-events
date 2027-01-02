@@ -18,7 +18,7 @@ Built by Group 4 (Project Leader / Database Architect, Developer, Business Analy
 
 ## Database
 
-Ten core tables, plus `sessions` for sign-in: `users`, `organizations`, `venues`, `categories`, `events`, `ticket_types`, `bookings`, `booking_items`, `payments`, `reviews`. The MySQL version adds an `audit_log` table filled by triggers.
+Ten core tables, plus `sessions` and `login_attempts` for sign-in: `users`, `organizations`, `venues`, `categories`, `events`, `ticket_types`, `bookings`, `booking_items`, `payments`, `reviews`. The MySQL version adds an `audit_log` table filled by triggers.
 
 MySQL highlights (`dba-final/`):
 - 5 views and a `fn_seats_remaining` function
@@ -67,7 +67,7 @@ Plain HTML, CSS and JavaScript in `public/`, served by Express.
 
 ## Managing events
 
-Organizers get a **Manage** link (`manage.html`) to create drafts with ticket types, edit, publish, cancel and delete events. Cancelling a published event also cancels its bookings and marks their payments as refunded.
+Organizers get a **Manage** link (`manage.html`) to create drafts with ticket types, edit them, publish, cancel and delete events. Cancelling a published event also cancels its bookings and marks their payments as refunded. Ticket types can be changed later, but one with bookings can't be removed or cut below the seats already booked. Price changes only affect new bookings.
 
 ## Accounts
 
@@ -75,4 +75,9 @@ Organizers get a **Manage** link (`manage.html`) to create drafts with ticket ty
 - New sign-ups are attendees. Only organizers and admins can create events, and organizers can change only their own.
 - The demo organizer, `carla@school.edu`, is locked until you give it a private password: `npm run set-password -- carla@school.edu` (uses `DATABASE_URL`).
 - Sign-ins last 7 days and are stored in the `sessions` table.
-- Unpaid bookings hold their seats for 24 hours, then are cancelled.
+- Unpaid bookings hold their seats for 24 hours, then are cancelled. Students can also cancel an unpaid booking themselves from its ticket page.
+- After 10 wrong passwords for one account from the same network in 15 minutes, sign-in is paused.
+
+## Tests
+
+`npm run typecheck` checks the types. `npm test` runs the API tests against the local database in `.env` (run `npm run migrate` first); it refuses any database that isn't local, and removes the data it makes. Both run on every pull request through GitHub Actions.

@@ -194,3 +194,13 @@ model Review {
   @@index([eventId])
   @@map("reviews")
 }
+
+// Recent sign-in tries, for limiting password guesses. Keys are hashed, and rows are deleted after the window.
+model LoginAttempt {
+  id          Int      @id @default(autoincrement()) @map("login_attempt_id")
+  keyHash     String   @map("key_hash") @db.Char(64)
+  attemptedAt DateTime @default(now()) @map("attempted_at") @db.Timestamptz
+
+  @@index([keyHash, attemptedAt])
+  @@map("login_attempts")
+}
