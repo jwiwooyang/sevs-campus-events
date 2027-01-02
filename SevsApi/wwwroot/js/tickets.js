@@ -50,7 +50,7 @@ function draw() {
     document.querySelector("#folders").innerHTML = order.map((b, n) => {
       const ev = eventOf(b), total = bookingTotal(b), qty = b.items.reduce((s, x) => s + x.quantity, 0);
       const slot = [0, 2, 1][n % 3];
-      const cancelled = b.status === "cancelled";
+      const cancelled = b.status === "cancelled", unpaid = b.status === "pending"; // never confirmed before the event ended
       const last = n === order.length - 1;
       return `
       <article class="folder ${cancelled ? "cancelled" : ""} ${last ? "open" : ""} ${slot === 0 ? "slot0" : ""}" style="--slot:${slot};--i:${n}">
@@ -58,22 +58,22 @@ function draw() {
           <span class="n">${String(n + 1).padStart(2, "0")}</span><span>${esc(ev.title)}</span>
         </button>
         <div class="folder-body">
-          <div class="folder-strip"><span>${cancelled ? "Cancelled · " : ""}${esc(ev.category.name)} · <span class="when">${fmt(ev.startTime, { month: "short", day: "2-digit", year: "numeric" })}</span></span></div>
+          <div class="folder-strip"><span>${cancelled ? "Cancelled · " : unpaid ? "Not confirmed · " : ""}${esc(ev.category.name)} · <span class="when">${fmt(ev.startTime, { month: "short", day: "2-digit", year: "numeric" })}</span></span></div>
           <div class="folder-inner" id="f-${b.id}">
             <div class="folder-content">
               <div>
                 <h3>${esc(ev.title)}</h3>
-                <p>${cancelled ? "This booking was cancelled, so the seats went back on sale." : `You were there with ${qty} ${esc(b.items[0].ticketType.name)} ticket${qty === 1 ? "" : "s"}. This file keeps the receipt and ticket for your records.`}</p>
+                <p>${cancelled ? "This booking was cancelled, so the seats went back on sale." : unpaid ? "This booking was never confirmed before the event ended." : `You were there with ${qty} ${esc(b.items[0].ticketType.name)} ticket${qty === 1 ? "" : "s"}. This file keeps the receipt and ticket for your records.`}</p>
               </div>
               <dl>
                 <dt>Date</dt><dd>${longDate(ev.startTime)}</dd>
                 <dt>Time</dt><dd>${time(ev.startTime)} – ${time(ev.endTime)}</dd>
                 <dt>Venue</dt><dd>${esc(ev.venue.name)}, ${esc(ev.venue.building)}</dd>
                 <dt>Ticket</dt><dd>${code(b.id)}</dd>
-                <dt>${b.payment?.status === "refunded" ? "Refunded" : "Paid"}</dt><dd>${total ? `${peso(total)}${b.payment ? ` · ${methodName(b.payment.method)}` : ""}` : "Free"}</dd>
+                <dt>Paid</dt><dd>${!total ? "Free" : b.payment?.status === "refunded" ? `${peso(total)} · Refunded` : b.payment?.status === "paid" ? `${peso(total)} · ${methodName(b.payment.method)}` : "Not paid"}</dd>
               </dl>
               <div class="folder-actions">
-                <span class="stamp">${cancelled ? "Cancelled" : "Attended"}</span>
+                <span class="stamp">${cancelled ? "Cancelled" : unpaid ? "Unconfirmed" : "Attended"}</span>
                 <a class="btn btn-sm" href="/ticket.html?id=${b.id}">Open ticket ${pixel("ticket")}</a>
               </div>
             </div>
