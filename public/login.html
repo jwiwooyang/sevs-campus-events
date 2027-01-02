@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#800000">
+<link rel="stylesheet" href="/css/sevs.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23800000%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-family=%22Helvetica%22 font-weight=%22800%22 font-size=%2216%22 text-anchor=%22middle%22 fill=%22%23f2b705%22%3ES%3C/text%3E%3C/svg%3E">
+<title>Sign in · SEVS</title>
+</head>
+<body>
+<header class="nav" id="nav"></header>
+<main class="wrap ticket-stage" id="main">
+  <form class="auth" id="auth" novalidate>
+    <span class="bracket">Account</span>
+    <h1 id="auth-title">Sign in</h1>
+    <div class="auth-row" id="names" hidden>
+      <label>First name<input name="firstName" autocomplete="given-name" maxlength="50"></label>
+      <label>Last name<input name="lastName" autocomplete="family-name" maxlength="50"></label>
+    </div>
+    <label>Email<input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" maxlength="200" required></label>
+    <p class="auth-error" id="auth-error" role="alert"></p>
+    <button class="btn btn-primary btn-block" id="auth-go" type="submit">Sign in</button>
+    <button class="auth-switch" id="auth-switch" type="button">New here? Create an account</button>
+    <p class="note" id="demo">Just looking? Use the demo account <b>ana@school.edu</b> with password <b>sevs-demo</b>.</p>
+  </form>
+</main>
+<script type="module" src="/js/login.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import { api, renderNav, peso, longDate, time, esc, param, currentUserId, footer, fmt, countTo, bump, paySheet, toast, daysUntil, reveal, pixel } from "./app.js";
+import { api, renderNav, peso, longDate, time, esc, param, footer, fmt, countTo, bump, paySheet, toast, daysUntil, reveal, pixel, loginUrl } from "./app.js";
 
 const me = await renderNav("events");
 document.querySelector("#footer").innerHTML = footer();
@@ -53,7 +53,7 @@ page.innerHTML = `
         <dl>
           <div><dt>${pixel("eye")}Venue</dt><dd><b>${esc(event.venue.name)}</b><span>${esc(event.venue.building)}${event.venue.room ? `, Room ${esc(event.venue.room)}` : ""} · ${event.venue.capacity} seats</span></dd></div>
           <div><dt>${pixel("bolt")}Doors</dt><dd><b>${time(new Date(new Date(event.startTime) - 18e5))}</b><span>30 minutes before the ${time(event.startTime)} start${d > 0 ? ` · in ${d} day${d === 1 ? "" : "s"}` : ""}</span></dd></div>
-          <div><dt>${pixel("ticket")}Sales close</dt><dd><b>${fmt(event.ticketTypes[0]?.salesEnd ?? event.startTime, { month: "long", day: "numeric" })}</b><span>Unpaid bookings hold your seats until then</span></dd></div>
+          <div><dt>${pixel("ticket")}Sales close</dt><dd><b>${fmt(event.ticketTypes[0]?.salesEnd ?? event.startTime, { month: "long", day: "numeric" })}</b><span>Unpaid bookings hold your seats for 24 hours</span></dd></div>
           <div><dt>${pixel("star")}Category</dt><dd><b>${esc(event.category.name)}</b><span>${esc(event.category.description ?? "")}</span></dd></div>
         </dl>
       </div>
@@ -62,7 +62,7 @@ page.innerHTML = `
       <div class="checkout-head scan">
         <span class="bracket">Admit · ${esc(event.organization.shortName)}</span>
         <h2 id="get-title">${event.status === "cancelled" ? "This event was cancelled" : new Date(event.endTime) <= now ? "This event has ended" : open ? "Get tickets" : "Not open for booking"}</h2>
-        <p>Booking as ${esc(me.firstName)} ${esc(me.lastName)}</p>
+        <p>${me ? `Booking as ${esc(me.firstName)} ${esc(me.lastName)}` : `<a href="${esc(loginUrl())}">Sign in</a> to book`}</p>
       </div>
       <div class="checkout-body">
         <div id="tiers"></div>
@@ -159,13 +159,14 @@ drawTiers();
 updateTotals();
 
 async function book(e) {
+  if (!me) return void (location.href = loginUrl());
   const btn = e.currentTarget;
   btn.disabled = true;
   const label = btn.textContent;
   btn.innerHTML = `<span class="spinner" aria-hidden="true"></span>Holding seats`;
   try {
     const lines = Object.entries(qty).filter(([, q]) => q > 0).map(([id, q]) => ({ ticketTypeId: Number(id), quantity: q }));
-    const booking = await api("/api/bookings", { method: "POST", body: JSON.stringify({ userId: currentUserId(), lines }) });
+    const booking = await api("/api/bookings", { method: "POST", body: JSON.stringify({ lines }) });
     booking.items.forEach((i) => (i.ticketType = event.ticketTypes.find((t) => t.id === i.ticketTypeId)));
     // Seats are now held: reflect that and reset the picker
     booking.items.forEach((i) => (i.ticketType.remaining -= i.quantity));

@@ -1,3 +1,4 @@
+import { hashPassword } from "./auth.js";
 import { prisma } from "./db.js";
 
 // Demo data: run with `npm run seed` (safe to re-run: it clears the tables first).
@@ -7,9 +8,11 @@ await prisma.$transaction([
   prisma.venue.deleteMany(), prisma.category.deleteMany(), prisma.organization.deleteMany(), prisma.user.deleteMany(),
 ]);
 
-const carla = await prisma.user.create({ data: { firstName: "Carla", lastName: "Reyes", email: "carla@school.edu", passwordHash: "demo-hash", role: "organizer" } });
-await prisma.user.create({ data: { firstName: "Ana", lastName: "Cruz", email: "ana@school.edu", passwordHash: "demo-hash" } });
-await prisma.user.create({ data: { firstName: "Ben", lastName: "Lim", email: "ben@school.edu", passwordHash: "demo-hash" } });
+// Ana and Ben share the public demo password. Carla (organizer) is locked until `npm run set-password`.
+const demoHash = await hashPassword("sevs-demo");
+const carla = await prisma.user.create({ data: { firstName: "Carla", lastName: "Reyes", email: "carla@school.edu", passwordHash: "locked", role: "organizer" } });
+await prisma.user.create({ data: { firstName: "Ana", lastName: "Cruz", email: "ana@school.edu", passwordHash: demoHash } });
+await prisma.user.create({ data: { firstName: "Ben", lastName: "Lim", email: "ben@school.edu", passwordHash: demoHash } });
 
 const hall = await prisma.venue.create({ data: { name: "Main Hall", building: "Student Center", capacity: 300 } });
 const lab = await prisma.venue.create({ data: { name: "Lab 204", building: "Engineering Building", room: "204", capacity: 40 } });

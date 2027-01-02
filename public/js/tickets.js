@@ -1,10 +1,10 @@
-import { api, renderNav, currentUserId, esc, ticketHTML, tilt, footer, peso, bookingTotal, paySheet, reveal, splitChars, longDate, time, fmt, code, methodName, pixel } from "./app.js";
+import { api, renderNav, esc, ticketHTML, tilt, footer, peso, bookingTotal, paySheet, reveal, splitChars, longDate, time, fmt, code, methodName, pixel } from "./app.js";
 
 splitChars(document.querySelector("#title"));
-const me = await renderNav("tickets");
+const me = await renderNav("tickets", { required: true });
 document.querySelector("#footer").innerHTML = footer();
 document.querySelector("#whose").textContent = `Wallet · ${me.firstName} ${me.lastName}`;
-const bookings = await api(`/api/users/${currentUserId()}/bookings`);
+const bookings = await api("/api/me/bookings");
 const now = new Date();
 const eventOf = (b) => b.items[0].ticketType.event;
 const endOf = (b) => new Date(eventOf(b).endTime);
@@ -60,7 +60,7 @@ if (past.length) {
           <div class="folder-content">
             <div>
               <h3>${esc(ev.title)}</h3>
-              <p>${cancelled ? "This booking was cancelled, so the seats went back on sale." : unpaid ? "This booking was never confirmed before the event ended." : `You were there with ${qty} ${esc(b.items[0].ticketType.name)} ticket${qty === 1 ? "" : "s"}. This file keeps the receipt and ticket for your records.`}</p>
+              <p>${cancelled ? "This booking was cancelled or not paid within 24 hours, so the seats went back on sale." : unpaid ? "This booking was never confirmed before the event ended." : `You were there with ${qty} ${esc(b.items[0].ticketType.name)} ticket${qty === 1 ? "" : "s"}. This file keeps the receipt and ticket for your records.`}</p>
             </div>
             <dl>
               <dt>Date</dt><dd>${longDate(ev.startTime)}</dd>

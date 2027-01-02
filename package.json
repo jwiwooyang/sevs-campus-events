@@ -9,10 +9,11 @@
     "seed": "tsx src/seed.ts",
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
+    "set-password": "tsx src/set-password.ts",
     "studio": "prisma studio",
     "postinstall": "prisma generate",
     "seed:if-empty": "tsx src/seed-if-empty.ts",
-    "vercel-build": "prisma generate && prisma migrate deploy && tsx src/seed-if-empty.ts"
+    "vercel-build": "prisma generate && if [ \"$VERCEL_ENV\" = production ]; then prisma migrate deploy && tsx src/seed-if-empty.ts; fi"
   },
   "keywords": [],
   "author": "",
