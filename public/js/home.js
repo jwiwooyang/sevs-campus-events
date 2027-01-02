@@ -65,7 +65,7 @@ function drawList() {
         const prices = e.ticketTypes.map((t) => Number(t.price));
         const from = Math.min(...prices);
         const d = daysUntil(e.startTime);
-        const soon = d <= 14 ? `<span class="tag hot">In ${d} day${d === 1 ? "" : "s"}</span>` : "";
+        const soon = d <= 0 ? `<span class="tag hot">Happening now</span>` : d <= 14 ? `<span class="tag hot">In ${d} day${d === 1 ? "" : "s"}</span>` : "";
         return `
         <a class="row" href="/event.html?id=${e.id}" style="--i:${i}" aria-label="${esc(e.title)}, ${esc(month(e.startTime))} ${day(e.startTime)}, ${esc(e.venue.name)}, from ${from === 0 ? "free" : peso(from)}">
           <span class="row-num">${String(i + 1).padStart(2, "0")}</span>
