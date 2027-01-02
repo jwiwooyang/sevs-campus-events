@@ -27,7 +27,7 @@ page.innerHTML = `
     <p class="hint">${b.status === "pending" && !payable ? "This event is no longer open, so this booking can't be confirmed." : b.status === "cancelled" ? "This booking was cancelled, so it can't be used for entry." : payable ? (total ? "Pay to confirm your seats." : "Confirm to lock in your seats.") : "Tap the ticket to flip it for door info."}</p>
     <ul class="lines fade-up" style="--d:200">
       ${b.items.map((i) => `<li><span>${i.quantity}× ${esc(i.ticketType.name)}</span><span>${peso(i.quantity * Number(i.unitPrice))}</span></li>`).join("")}
-      <li><b>Total${b.payment ? ` · ${total ? `paid with ${methodName(b.payment.method)}` : "confirmed"}` : " · not confirmed yet"}</b><b>${peso(total)}</b></li>
+      <li><b>Total${b.payment ? ` · ${total ? `paid with ${methodName(b.payment.method)}` : "confirmed"}` : b.status === "cancelled" ? " · cancelled" : " · not confirmed yet"}</b><b>${peso(total)}</b></li>
     </ul>
     <div class="ticket-actions fade-up" style="--d:260">
       ${payable
